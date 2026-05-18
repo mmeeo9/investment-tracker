@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investment Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf8ee;--bg2:#f9f1dc;--surface:#fffdf7;--surface2:#fef6e0;
+  --border:#e8d99a;--border2:#d4b84a;
+  --gold:#c9952a;--gold2:#e8b840;--golddk:#8a6010;
+  --brown:#5c3d0e;--brown2:#7a5220;
+  --green:#2d7a4f;--green2:#3aaf6e;
+  --red:#c0392b;--blue:#1a5fa8;--purple:#6b3fa0;
+  --text:#2c1f05;--text2:#6b4e18;--text3:#a07830;--text4:#c9a84c;
+  --sh:0 2px 12px rgba(180,140,20,.12);--sh2:0 4px 24px rgba(140,100,10,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 12% 18%,rgba(232,184,64,.18) 0%,transparent 52%),
+    radial-gradient(ellipse at 88% 82%,rgba(201,149,42,.13) 0%,transparent 48%),
+    radial-gradient(ellipse at 52% 52%,rgba(245,216,120,.07) 0%,transparent 68%);
+  color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden;
+}
+
+/* ─── PIN SCREEN ─── */
+#pinScreen{position:fixed;inset:0;background:var(--bg);background-image:radial-gradient(ellipse at 30% 30%,rgba(232,184,64,.22) 0%,transparent 55%),radial-gradient(ellipse at 70% 70%,rgba(201,149,42,.16) 0%,transparent 50%);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.pin-box{text-align:center;padding:40px 36px;background:var(--surface);border:2px solid var(--border2);border-radius:18px;box-shadow:var(--sh2);max-width:340px;width:90%;}
+.pin-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold);margin-bottom:6px;}
+.pin-sub{font-size:.66rem;color:var(--text3);margin-bottom:28px;letter-spacing:.06em;}
+.pin-title{font-family:'Syne',sans-serif;font-size:.78rem;color:var(--brown2);margin-bottom:16px;font-weight:700;}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:24px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all .2s;}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:220px;margin:0 auto;}
+.pin-btn{padding:14px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;font-family:'DM Mono',monospace;font-size:1rem;font-weight:600;color:var(--brown);cursor:pointer;transition:all .15s;user-select:none;}
+.pin-btn:hover{background:rgba(232,184,64,.15);border-color:var(--gold2);}
+.pin-btn:active{transform:scale(.95);}
+.pin-btn.clear{font-size:.7rem;color:var(--text3);}
+.pin-err{color:var(--red);font-size:.65rem;margin-top:14px;min-height:18px;font-family:'DM Mono',monospace;}
+.pin-shake{animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ─── TOPBAR ─── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(253,248,238,.96);backdrop-filter:blur(20px);border-bottom:2px solid var(--border2);box-shadow:0 2px 18px rgba(180,140,20,.12);display:flex;align-items:center;padding:0 14px;min-height:54px;height:54px;gap:3px;overflow:hidden;}
+.logo{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold);font-weight:700;margin-right:10px;white-space:nowrap;flex-shrink:0;}
+.logo span{color:var(--text3);font-size:.54rem;font-family:'DM Mono',monospace;display:block;}
+.nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.tab-btn{background:none;border:1.5px solid transparent;color:var(--text2);padding:5px 10px;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.64rem;white-space:nowrap;transition:all .14s;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.tab-btn:hover{color:var(--gold);border-color:var(--border2);background:var(--surface2);}
+.tab-btn.active{color:var(--golddk);border-color:var(--gold2);background:linear-gradient(135deg,rgba(232,184,64,.18),rgba(245,216,120,.1));font-weight:600;}
+.tab-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0;}
+.tab-btn.active .dot{background:var(--gold);}
+.tab-add-btn{background:none;border:1.5px dashed var(--border2);color:var(--text3);padding:5px 9px;border-radius:6px;cursor:pointer;font-size:.63rem;font-family:'DM Mono',monospace;white-space:nowrap;transition:all .14s;flex-shrink:0;}
+.tab-add-btn:hover{color:var(--green);border-color:var(--green);}
+.save-ind{font-size:.58rem;color:var(--brown2);padding:3px 9px;border-radius:4px;background:rgba(201,149,42,.12);border:1px solid rgba(201,149,42,.28);flex-shrink:0;white-space:nowrap;font-weight:500;min-width:80px;text-align:center;transition:all .3s;}
+
+/* ─── MAIN ─── */
+.main{padding-top:70px;padding-bottom:60px;max-width:1360px;margin:0 auto;}
+.page{display:none;padding:20px;animation:fi .2s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.stitle{font-family:'Syne',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.stitle::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:11px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);}
+.card-gold{background:linear-gradient(135deg,var(--surface),var(--surface2));border-color:var(--border2);}
+.ctitle{font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;color:var(--brown);margin-bottom:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.pill{font-size:.55rem;padding:2px 7px;border-radius:10px;font-family:'DM Mono',monospace;}
+.p-gold{background:rgba(201,149,42,.14);color:var(--gold);border:1px solid rgba(201,149,42,.28);}
+.p-green{background:rgba(45,122,79,.1);color:var(--green);border:1px solid rgba(45,122,79,.2);}
+.p-red{background:rgba(192,57,43,.1);color:var(--red);border:1px solid rgba(192,57,43,.2);}
+.p-blue{background:rgba(26,95,168,.1);color:var(--blue);border:1px solid rgba(26,95,168,.2);}
+.tag{font-size:.53rem;padding:1px 6px;border-radius:4px;font-family:'DM Mono',monospace;display:inline-block;}
+.t-etf{background:rgba(26,95,168,.1);color:var(--blue);border:1px solid rgba(26,95,168,.22);}
+.t-mf{background:rgba(107,63,160,.1);color:var(--purple);border:1px solid rgba(107,63,160,.22);}
+.t-st{background:rgba(45,122,79,.1);color:var(--green);border:1px solid rgba(45,122,79,.22);}
+.t-cr{background:rgba(201,149,42,.1);color:var(--gold);border:1px solid rgba(201,149,42,.22);}
+.t-bd{background:rgba(192,57,43,.08);color:var(--red);border:1px solid rgba(192,57,43,.2);}
+.t-ot{background:rgba(160,120,48,.08);color:var(--text3);border:1px solid rgba(160,120,48,.2);}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:.57rem;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;font-weight:500;}
+.field input,.field select{background:var(--bg2);border:1.5px solid var(--border);color:var(--text);padding:7px 10px;border-radius:6px;font-family:'DM Mono',monospace;font-size:.72rem;outline:none;transition:border .14s;width:100%;}
+.field input:focus,.field select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(232,184,64,.1);}
+.field input[readonly]{background:var(--surface2);color:var(--golddk);}
+.rbar{background:linear-gradient(135deg,rgba(232,184,64,.08),rgba(245,216,120,.04));border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:14px;}
+.ri{display:flex;align-items:center;gap:5px;}
+.ri .rl{font-size:.55rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}
+.ri input{background:var(--bg);border:1.5px solid var(--border);color:var(--golddk);padding:3px 7px;border-radius:5px;font-family:'DM Mono',monospace;font-size:.68rem;width:74px;outline:none;}
+.ri input:focus{border-color:var(--gold2);}
+.rdv{width:1px;height:17px;background:var(--border);}
+/* Accordion */
+.acc{border:1.5px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:7px;box-shadow:var(--sh);}
+.ach{display:flex;align-items:center;padding:9px 13px;background:linear-gradient(135deg,var(--surface),var(--surface2));cursor:pointer;user-select:none;transition:background .12s;gap:7px;}
+.ach:hover{background:linear-gradient(135deg,var(--surface2),rgba(232,184,64,.08));}
+.ahl{display:flex;align-items:center;gap:7px;flex:1;min-width:0;}
+.ahdate{font-size:.63rem;color:var(--golddk);font-weight:600;white-space:nowrap;flex-shrink:0;}
+.ahlbl{font-size:.68rem;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ahbdg{display:flex;gap:5px;flex-shrink:0;align-items:center;}
+.aharr{color:var(--text3);font-size:.63rem;transition:transform .17s;flex-shrink:0;}
+.ach.op .aharr{transform:rotate(180deg);}
+.acb{display:none;padding:13px;background:var(--surface);border-top:1px solid var(--border);}
+.acb.op{display:block;}
+/* Split rows */
+.frows{display:flex;flex-direction:column;gap:6px;margin-bottom:9px;}
+.fr{display:grid;grid-template-columns:2fr 0.7fr 90px 105px 88px 26px;gap:5px;align-items:center;}
+.fr input,.fr select{background:var(--bg2);border:1.5px solid var(--border);color:var(--text);padding:6px 8px;border-radius:5px;font-family:'DM Mono',monospace;font-size:.68rem;outline:none;width:100%;}
+.fr input:focus,.fr select:focus{border-color:var(--gold2);}
+.cvg{background:rgba(45,122,79,.07);border:1px solid rgba(45,122,79,.16);color:var(--green);padding:6px 8px;border-radius:5px;font-size:.68rem;text-align:right;font-family:'DM Mono',monospace;}
+.cvb{background:rgba(26,95,168,.07);border:1px solid rgba(26,95,168,.16);color:var(--blue);padding:6px 8px;border-radius:5px;font-size:.68rem;text-align:right;font-family:'DM Mono',monospace;}
+.frhdr{display:grid;grid-template-columns:2fr 0.7fr 90px 105px 88px 26px;gap:5px;margin-bottom:4px;}
+.frhdr span{font-size:.52rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:0 2px;}
+.pcok{font-size:.65rem;padding:2px 9px;border-radius:5px;color:var(--green);background:rgba(45,122,79,.08);border:1px solid rgba(45,122,79,.17);}
+.pcwarn{font-size:.65rem;padding:2px 9px;border-radius:5px;color:var(--red);background:rgba(192,57,43,.07);border:1px solid rgba(192,57,43,.17);}
+/* Buttons */
+.btn{padding:7px 13px;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.68rem;font-weight:500;transition:all .14s;border:1.5px solid transparent;display:inline-flex;align-items:center;gap:5px;}
+.b-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#fff;border-color:var(--gold);box-shadow:0 2px 8px rgba(180,140,20,.2);}
+.b-gold:hover{box-shadow:0 4px 13px rgba(180,140,20,.27);transform:translateY(-1px);}
+.b-ghost{background:none;border-color:var(--border);color:var(--text3);}
+.b-ghost:hover{color:var(--text);background:var(--surface2);}
+/* DELETE BUTTON */
+.delbtn{background:rgba(192,57,43,.08);border:1.5px solid rgba(192,57,43,.3);color:var(--red);padding:5px 11px;border-radius:5px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.63rem;font-weight:600;display:inline-flex;align-items:center;gap:3px;transition:all .14s;white-space:nowrap;}
+.delbtn:hover{background:rgba(192,57,43,.18);border-color:var(--red);}
+/* HELP BUTTON */
+.helpbtn{background:rgba(26,95,168,.08);border:1.5px solid rgba(26,95,168,.22);color:var(--blue);padding:4px 10px;border-radius:5px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.6rem;font-weight:500;display:inline-flex;align-items:center;gap:3px;transition:all .14s;white-space:nowrap;}
+.helpbtn:hover{background:rgba(26,95,168,.16);border-color:var(--blue);}
+/* Stats */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:14px;}
+.sbox{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;box-shadow:var(--sh);}
+.slbl{font-size:.53rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;}
+.sval{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--text);line-height:1.1;}
+.ssub{font-size:.55rem;color:var(--text4);margin-top:2px;}
+/* Tables */
+.tw{overflow-x:auto;border-radius:7px;border:1.5px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.67rem;}
+thead tr{background:linear-gradient(135deg,var(--surface2),rgba(232,184,64,.05));}
+thead th{padding:8px 11px;text-align:left;color:var(--text2);font-weight:600;letter-spacing:.06em;font-size:.55rem;text-transform:uppercase;border-bottom:1.5px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--bg2);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--surface2);}
+tbody td{padding:8px 11px;vertical-align:middle;white-space:nowrap;}
+.tr{text-align:right;}.tg{color:var(--green);}.trd{color:var(--red);}.tgold{color:var(--golddk);}.tblue{color:var(--blue);}.tpurp{color:var(--purple);}.tmono{font-family:'DM Mono',monospace;}
+/* FX chain */
+.fxc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.66rem;margin:6px 0;}
+.fxn{background:var(--surface2);border:1.5px solid var(--border);padding:3px 9px;border-radius:5px;color:var(--text);font-family:'DM Mono',monospace;}
+.fxa{color:var(--text3);}
+/* Modals */
+.mover{position:fixed;inset:0;background:rgba(92,61,14,.36);backdrop-filter:blur(8px);z-index:300;display:none;align-items:center;justify-content:center;}
+.mover.op{display:flex;}
+.modal{background:var(--surface);border:1.5px solid var(--border2);border-radius:13px;padding:22px;width:92%;max-width:440px;box-shadow:var(--sh2);animation:fi .17s ease;}
+.mtitle{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:var(--brown);margin-bottom:13px;}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+.auto-badge{display:flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(45,122,79,.07);border:1px solid rgba(45,122,79,.2);border-radius:6px;font-size:.62rem;color:var(--green);margin-top:4px;}
+.auto-badge b{color:var(--brown);}
+/* Summary page */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px;}
+.sum-fund-card{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:15px;box-shadow:var(--sh);}
+.sum-fund-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.84rem;color:var(--brown);margin-bottom:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.cur-breakdown{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.cur-row{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:var(--surface2);border-radius:5px;font-size:.69rem;}
+.cur-label{color:var(--text2);}
+.cur-val{font-family:'DM Mono',monospace;font-weight:600;}
+.empty{text-align:center;padding:28px;color:var(--text3);font-size:.7rem;}
+.save-ind{font-size:.58rem;color:var(--text4);padding:3px 8px;border-radius:4px;background:rgba(201,149,42,.08);border:1px solid rgba(201,149,42,.18);flex-shrink:0;white-space:nowrap;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+/* ── RESPONSIVE ── */
+/* Tablet 480-900px */
+@media(max-width:900px){
+  .topbar{height:50px;padding:0 12px;gap:2px;}
+  .logo{font-size:.88rem;margin-right:8px;}
+  .tab-btn{font-size:.61rem;padding:4px 9px;}
+  .tab-add-btn{font-size:.6rem;padding:4px 8px;}
+  .main{padding-top:66px;}
+  .frow{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+  .fr{grid-template-columns:1.8fr 0.7fr 68px 95px 80px 26px;}
+  .frhdr{grid-template-columns:1.8fr 0.7fr 68px 95px 80px 26px;}
+  .sgrid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+}
+/* Mobile <480px */
+@media(max-width:480px){
+  .topbar{height:48px;padding:0 10px;gap:2px;}
+  .logo{font-size:.8rem;margin-right:6px;}
+  .logo span{display:none;}
+  .tab-btn{font-size:.58rem;padding:4px 8px;gap:3px;}
+  .tab-btn .dot{display:none;}
+  .tab-add-btn{font-size:.58rem;padding:4px 7px;}
+  .save-ind{display:none;}
+  .main{padding-top:62px;padding-bottom:40px;}
+  .page{padding:10px 10px;}
+  .card{padding:13px;}
+  .frow{grid-template-columns:1fr;}
+  .fr{grid-template-columns:1fr 60px;gap:5px;}
+  .fr .cvg,.fr .cvb{display:none;}
+  .frhdr{display:none;}
+  .sgrid{grid-template-columns:1fr 1fr;}
+  .sum-grid{grid-template-columns:1fr;}
+  .tw{font-size:.62rem;}
+  thead th{padding:6px 8px;font-size:.5rem;}
+  tbody td{padding:6px 8px;}
+  .ctitle{font-size:.76rem;}
+  .sval{font-size:.95rem!important;}
+  /* FX two-panel → stack */
+  div[style*="grid-template-columns:1fr 1fr"]{display:flex!important;flex-direction:column!important;gap:10px!important;}
+  /* Accordion header text */
+  .ahlbl{font-size:.62rem;}
+  .ahdate{font-size:.58rem;}
+  /* PIN screen */
+  .pin-btn{padding:12px;}
+  .pin-box{padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ PIN SCREEN ════ -->
+<div id="pinScreen">
+  <div class="pin-box">
+    <div class="pin-logo">◈ Investment Tracker</div>
+    <div class="pin-sub">ระบบติดตามการลงทุน</div>
+    <div class="pin-title">Enter PIN to access / ใส่รหัสเพื่อเข้าใช้งาน</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="pd0"></div>
+      <div class="pin-dot" id="pd1"></div>
+      <div class="pin-dot" id="pd2"></div>
+      <div class="pin-dot" id="pd3"></div>
+    </div>
+    <div class="pin-pad" id="pinPad">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn clear" onclick="pinClear()">⌫ Clear</button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn clear" onclick="pinReset()">✕</button>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="appShell" style="display:none;">
+  <div class="topbar">
+    <div class="logo">◈ Investment Tracker<span>ระบบติดตามการลงทุน</span></div>
+    <div class="nav-tabs" id="navTabs"></div>
+    <span class="save-ind" id="saveInd">⏳ Loading…</span>
+    <button class="tab-add-btn" id="btnAddTab">+ Fund</button>
+  </div>
+  <div class="main" id="mainContent"></div>
+</div>
+
+<!-- MODAL: Create Fund -->
+<div class="mover" id="mAddTab">
+  <div class="modal">
+    <div class="mtitle">➕ Create New Fund Page</div>
+    <div style="display:grid;gap:9px;">
+      <div class="field">
+        <label>Fund / Ticker Name</label>
+        <input type="text" id="m_name" placeholder="e.g. SCBS&P500A, VAS, PTT, BTC…" maxlength="30" list="dl_funds" oninput="onNameInput(this.value)">
+        <span style="font-size:.56rem;color:var(--text4);">Type to auto-detect · พิมพ์เพื่อตรวจจับอัตโนมัติ</span>
+      </div>
+      <div id="autoBadge" style="display:none;" class="auto-badge">Auto-detected: <b id="autoLbl">—</b></div>
+      <div class="field">
+        <label>Fund Type <span style="text-transform:none;font-size:.52rem;color:var(--text4);">(auto-filled · แก้ไขได้)</span></label>
+        <select id="m_type">
+          <option value="ETF">ETF (กองทุน ETF)</option>
+          <option value="MutualFund">Mutual Fund (กองทุนรวม)</option>
+          <option value="Stock">Stock (หุ้น)</option>
+          <option value="Crypto">Crypto</option>
+          <option value="Bond">Bond (พันธบัตร)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Country</label>
+          <select id="m_country">
+            <option>Thailand 🇹🇭</option><option>Australia 🇦🇺</option><option>USA 🇺🇸</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Default Currency</label>
+          <select id="m_cur">
+            <option>THB</option><option>AUD</option><option>USD</option><option>GBP</option><option>SGD</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="mact">
+      <button class="btn b-ghost" onclick="closeM('mAddTab')">Cancel</button>
+      <button class="btn b-gold" id="m_confirmAdd">Create Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Rename -->
+<div class="mover" id="mRename">
+  <div class="modal">
+    <div class="mtitle">✏️ Rename Page</div>
+    <div class="field"><label>New Name</label><input type="text" id="m_newname" maxlength="30"></div>
+    <div class="mact">
+      <button class="btn b-ghost" onclick="closeM('mRename')">Cancel</button>
+      <button class="btn b-gold" id="m_confirmRename">Rename</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Currency -->
+<div class="mover" id="mAddCur">
+  <div class="modal">
+    <div class="mtitle">💱 Add Custom Currency</div>
+    <div class="frow">
+      <div class="field"><label>Code (e.g. JPY)</label><input type="text" id="m_ccode" maxlength="6" placeholder="JPY" style="text-transform:uppercase;"></div>
+      <div class="field"><label>Rate: 1 CCY = ? THB</label><input type="number" id="m_crate" step="0.001" placeholder="0.00"></div>
+    </div>
+    <div class="mact">
+      <button class="btn b-ghost" onclick="closeM('mAddCur')">Cancel</button>
+      <button class="btn b-gold" id="m_confirmCur">Add</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="dl_funds"></datalist>
+
+<script>
+// ══════════════════════════════════════════
+// PIN
+// ══════════════════════════════════════════
+const CORRECT_PIN='2539';
+let pinInput='';
+
+function pinPress(d){
+  if(pinInput.length>=4)return;
+  pinInput+=d;
+  updateDots();
+  if(pinInput.length===4) setTimeout(checkPin,120);
+}
+function pinClear(){if(pinInput.length>0){pinInput=pinInput.slice(0,-1);updateDots();}}
+function pinReset(){pinInput='';updateDots();document.getElementById('pinErr').textContent='';}
+function updateDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    if(d) d.className='pin-dot'+(i<pinInput.length?' filled':'');
+  }
+}
+function checkPin(){
+  if(pinInput===CORRECT_PIN){
+    document.getElementById('pinScreen').style.display='none';
+    document.getElementById('appShell').style.display='block';
+    initApp();
+  } else {
+    const box=document.querySelector('.pin-box');
+    box.classList.add('pin-shake');
+    setTimeout(()=>box.classList.remove('pin-shake'),400);
+    document.getElementById('pinErr').textContent='Incorrect PIN · รหัสไม่ถูกต้อง';
+    pinInput='';
+    updateDots();
+  }
+}
+
+
+// ── CUSTOM CONFIRM (replaces window.confirm — blocked in iframes) ──
+function customConfirm(msg, sub, onYes){
+  const m=document.getElementById('confirmModal');
+  document.getElementById('confirmMsg').textContent=msg;
+  document.getElementById('confirmSub').textContent=sub||'';
+  m.style.display='flex';
+  const yes=document.getElementById('confirmYes');
+  const no=document.getElementById('confirmNo');
+  const cleanup=()=>{ m.style.display='none'; yes.onclick=null; no.onclick=null; };
+  yes.onclick=()=>{ cleanup(); onYes(); };
+  no.onclick=()=>cleanup();
+  m.onclick=e=>{ if(e.target===m) cleanup(); };
+}
+function customAlert(msg){
+  const m=document.getElementById('alertModal');
+  document.getElementById('alertMsg').textContent=msg;
+  m.style.display='flex';
+  const ok=document.getElementById('alertOk');
+  const cleanup=()=>{ m.style.display='none'; ok.onclick=null; };
+  ok.onclick=()=>cleanup();
+  m.onclick=e=>{ if(e.target===m) cleanup(); };
+}
+
+// ══════════════════════════════════════════
+// FUND DATABASE
+// ══════════════════════════════════════════
+const FUND_DB=[
+  {n:'SCBS&P500A',t:'ETF',c:'Thailand 🇹🇭',cur:'THB'},{n:'QQMM',t:'ETF',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'SET50',t:'ETF',c:'Thailand 🇹🇭',cur:'THB'},{n:'SET100',t:'ETF',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'SCBSFFPLUS-A',t:'MutualFund',c:'Thailand 🇹🇭',cur:'THB'},{n:'TMBUSASMID-A',t:'MutualFund',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'KFSMART-A',t:'MutualFund',c:'Thailand 🇹🇭',cur:'THB'},{n:'PRINCIPAL VNEQ-A',t:'MutualFund',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'SPY',t:'ETF',c:'USA 🇺🇸',cur:'USD'},{n:'QQQ',t:'ETF',c:'USA 🇺🇸',cur:'USD'},
+  {n:'VTI',t:'ETF',c:'USA 🇺🇸',cur:'USD'},{n:'VOO',t:'ETF',c:'USA 🇺🇸',cur:'USD'},
+  {n:'ARKK',t:'ETF',c:'USA 🇺🇸',cur:'USD'},{n:'IVV',t:'ETF',c:'USA 🇺🇸',cur:'USD'},
+  {n:'SCHD',t:'ETF',c:'USA 🇺🇸',cur:'USD'},{n:'JEPQ',t:'ETF',c:'USA 🇺🇸',cur:'USD'},
+  {n:'JEPI',t:'ETF',c:'USA 🇺🇸',cur:'USD'},{n:'GLD',t:'ETF',c:'USA 🇺🇸',cur:'USD'},
+  {n:'VAS',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},{n:'VGS',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'A200',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},{n:'NDQ',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'IVV.AX',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},{n:'IOZ',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'VHY',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},{n:'DHHF',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'VDHG',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},{n:'STW',t:'ETF',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'MSFT',t:'Stock',c:'USA 🇺🇸',cur:'USD'},{n:'GOOGL',t:'Stock',c:'USA 🇺🇸',cur:'USD'},
+  {n:'AAPL',t:'Stock',c:'USA 🇺🇸',cur:'USD'},{n:'AMZN',t:'Stock',c:'USA 🇺🇸',cur:'USD'},
+  {n:'NVDA',t:'Stock',c:'USA 🇺🇸',cur:'USD'},{n:'TSLA',t:'Stock',c:'USA 🇺🇸',cur:'USD'},
+  {n:'META',t:'Stock',c:'USA 🇺🇸',cur:'USD'},{n:'NFLX',t:'Stock',c:'USA 🇺🇸',cur:'USD'},
+  {n:'AMD',t:'Stock',c:'USA 🇺🇸',cur:'USD'},{n:'JPM',t:'Stock',c:'USA 🇺🇸',cur:'USD'},
+  {n:'PTT',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},{n:'KBANK',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'SCB',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},{n:'BBL',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'KTB',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},{n:'CPALL',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'SCC',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},{n:'ADVANC',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'AOT',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},{n:'TRUE',t:'Stock',c:'Thailand 🇹🇭',cur:'THB'},
+  {n:'CBA.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},{n:'BHP.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'ANZ.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},{n:'WBC.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'NAB.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},{n:'CSL.AX',t:'Stock',c:'Australia 🇦🇺',cur:'AUD'},
+  {n:'BTC',t:'Crypto',c:'Other',cur:'USD'},{n:'ETH',t:'Crypto',c:'Other',cur:'USD'},
+  {n:'BNB',t:'Crypto',c:'Other',cur:'USD'},{n:'SOL',t:'Crypto',c:'Other',cur:'USD'},
+  {n:'XRP',t:'Crypto',c:'Other',cur:'USD'},{n:'ADA',t:'Crypto',c:'Other',cur:'USD'},
+  {n:'TLT',t:'Bond',c:'USA 🇺🇸',cur:'USD'},{n:'BND',t:'Bond',c:'USA 🇺🇸',cur:'USD'},
+  {n:'VABD',t:'Bond',c:'Australia 🇦🇺',cur:'AUD'},{n:'IAF',t:'Bond',c:'Australia 🇦🇺',cur:'AUD'},
+];
+const TYPE_TAG={
+  ETF:`<span class="tag t-etf">ETF</span>`,
+  MutualFund:`<span class="tag t-mf">Mutual Fund</span>`,
+  Stock:`<span class="tag t-st">Stock</span>`,
+  Crypto:`<span class="tag t-cr">Crypto</span>`,
+  Bond:`<span class="tag t-bd">Bond</span>`,
+  Other:`<span class="tag t-ot">Other</span>`
+};
+const ATO_OPTS=['CGT section','Forex + CGT','Other Income / Forex','Foreign Income','Tracking only'];
+
+function detectFund(name){
+  if(!name||name.length<2)return null;
+  const up=name.toUpperCase().trim();
+  const ex=FUND_DB.find(f=>f.n.toUpperCase()===up);if(ex)return ex;
+  if(up.includes('S&P')||up.includes('SPY')||up.endsWith('ETF')||['VAS','VGS','NDQ','DHHF','VDHG','STW','IOZ','VHY','A200'].includes(up))return{t:'ETF'};
+  if(up.endsWith('-A')||up.includes('FUND')||up.includes('PLUS')||up.includes('SMART')||up.includes('PRINCIPAL'))return{t:'MutualFund'};
+  if(['BTC','ETH','BNB','SOL','XRP','ADA','DOGE'].includes(up))return{t:'Crypto'};
+  if(up.includes('BOND')||up.includes('TLT')||up.includes('BND')||up.includes('VABD'))return{t:'Bond'};
+  if(up.match(/^[A-Z]{2,6}(\.AX)?$/)&&!['USD','AUD','THB','GBP','JPY','SGD'].includes(up))return{t:'Stock'};
+  return null;
+}
+
+// ══════════════════════════════════════════
+// FIREBASE CONFIG & STATE
+// ══════════════════════════════════════════
+const FB_CONFIG={
+  apiKey:"AIzaSyAH6Eynjz-gmhYeX2oVg2i0k87dULpHrCc",
+  authDomain:"investment-tracker-d3980.firebaseapp.com",
+  databaseURL:"https://investment-tracker-d3980-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"investment-tracker-d3980",
+  storageBucket:"investment-tracker-d3980.firebasestorage.app",
+  messagingSenderId:"513862605310",
+  appId:"1:513862605310:web:9a64eb50d2146d8f85c8af"
+};
+const DB_PATH='invdata/main';
+
+const DEF={
+  rates:{USD:36.5,AUD:23.14,THB:1,GBP:46.0,JPY:0.245,SGD:27.0},
+  extraCur:[],
+  fundPages:[],
+  spSessions:[],
+  withdrawals:[],
+};
+let S=JSON.parse(JSON.stringify(DEF));
+let fbDb=null; // Firebase database reference
+
+// ── INIT FIREBASE ──
+function initFirebase(){
+  return new Promise(resolve=>{
+    if(fbDb){resolve(true);return;}
+    // Load Firebase SDK dynamically
+    const s1=document.createElement('script');
+    s1.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+    s1.onload=()=>{
+      const s2=document.createElement('script');
+      s2.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js';
+      s2.onload=()=>{
+        try{
+          if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+          fbDb=firebase.database();
+          resolve(true);
+        }catch(e){console.error('Firebase init failed:',e);resolve(false);}
+      };
+      s2.onerror=()=>resolve(false);
+      document.head.appendChild(s2);
+    };
+    s1.onerror=()=>resolve(false);
+    document.head.appendChild(s1);
+  });
+}
+
+async function loadData(){
+  flash('saveInd','⏳ Connecting…',999999,'');
+  const ok=await initFirebase();
+  if(ok&&fbDb){
+    try{
+      const snap=await fbDb.ref(DB_PATH).get();
+      if(snap.exists()){
+        const d=snap.val();
+        Object.keys(DEF).forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});
+      }
+      flash('saveInd','✅ Online','','' );
+      // Set up real-time listener so all devices stay in sync
+      fbDb.ref(DB_PATH).on('value',snap2=>{
+        if(snap2.exists()){
+          const d=snap2.val();
+          const changed=JSON.stringify(d)!==JSON.stringify(S);
+          if(changed){
+            Object.keys(DEF).forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});
+            renderTabs();renderPages();
+            flash('saveInd','🔄 Synced ✓',2000,'✅ Online');
+          }
+        }
+      });
+      return;
+    }catch(e){console.warn('Firebase load failed, using local:',e);}
+  }
+  // Fallback: localStorage
+  try{
+    const raw=localStorage.getItem('invT_local');
+    if(raw){const d=JSON.parse(raw);Object.keys(DEF).forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});}
+  }catch(e2){}
+  flash('saveInd','⚠️ Offline',3000,'💾 Local');
+}
+
+let _saveTimer=null;
+async function saveData(){
+  // Debounce: wait 400ms after last call before writing
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(async()=>{
+    flash('saveInd','💾 Saving…',999999,'');
+    if(fbDb){
+      try{
+        await fbDb.ref(DB_PATH).set(S);
+        flash('saveInd','✅ Saved ✓',2000,'✅ Online');
+        return;
+      }catch(e){console.warn('Firebase save failed:',e);}
+    }
+    // Fallback
+    try{localStorage.setItem('invT_local',JSON.stringify(S));}catch(e){}
+    flash('saveInd','💾 Saved (local)',2000,'⚠️ Offline');
+  },400);
+}
+
+function flash(id,msg,ms,restore){
+  const el=document.getElementById(id);if(!el)return;
+  el.textContent=msg;
+  if(ms&&ms<999999) setTimeout(()=>{if(el.textContent===msg)el.textContent=restore;},ms);
+}
+
+function allCurs(){return['USD','AUD','THB','GBP','JPY','SGD',...(S.extraCur||[]).map(c=>c.code)];}
+function toTHB(amt,code){return amt*(S.rates[code]||1);}
+
+// ══════════════════════════════════════════
+// TABS  0=split | 1..n=funds | n+1=withdraw | n+2=fx | n+3=summary
+// ══════════════════════════════════════════
+let activeTab=0, renameId=null;
+
+function renderTabs(){
+  const nav=document.getElementById('navTabs');nav.innerHTML='';
+  const defs=[
+    {lbl:'💰 Fund Split'},
+    ...S.fundPages.map(p=>({lbl:p.name,id:p.id})),
+    {lbl:'🏧 Withdraw'},
+    {lbl:'📈 FX Tracker'},
+    {lbl:'📊 Summary'},
+  ];
+  defs.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(activeTab===i?' active':'');
+    b.innerHTML=`<span class="dot"></span>${esc(t.lbl)}`;
+    b.onclick=()=>{activeTab=i;renderTabs();renderPages();};
+    if(t.id){b.title='Double-click to rename';b.ondblclick=e=>{e.stopPropagation();openRenameModal(t.id);};}
+    nav.appendChild(b);
+  });
+  document.getElementById('btnAddTab').style.display=S.fundPages.length>=6?'none':'';
+  const dl=document.getElementById('dl_funds');dl.innerHTML='';
+  FUND_DB.forEach(f=>{const o=document.createElement('option');o.value=f.n;dl.appendChild(o);});
+}
+
+function renderPages(){
+  const main=document.getElementById('mainContent');main.innerHTML='';
+  const builders=[
+    buildSplit,
+    ...S.fundPages.map(pg=>()=>buildFundPage(pg)),
+    buildWithdraw,
+    buildFX,
+    buildSummary,
+  ];
+  builders.forEach((fn,i)=>{
+    const p=fn();p.className='page'+(activeTab===i?' active':'');main.appendChild(p);
+  });
+}
+
+// ══════════════════════════════════════════
+// RATE BAR
+// ══════════════════════════════════════════
+function rateBar(ctx){
+  const d=document.createElement('div');d.className='rbar';
+  d.innerHTML=allCurs().filter(c=>c!=='THB').map(c=>`
+    <div class="ri"><span class="rl">${c}/THB</span>
+    <input type="number" id="r_${ctx}_${c}" value="${S.rates[c]||1}" step="0.001"
+      onchange="setRate('${c}',this.value,'${ctx}')"></div><div class="rdv"></div>
+  `).join('')+`<button class="btn b-ghost" style="font-size:.58rem;padding:3px 8px;" onclick="openAddCurModal()">+ CCY</button>`;
+  return d;
+}
+window.setRate=function(code,val,ctx){
+  S.rates[code]=parseFloat(val)||0;saveData();
+  document.querySelectorAll(`[id^="r_"][id$="_${code}"]`).forEach(el=>{if(el.id!==`r_${ctx}_${code}`)el.value=S.rates[code];});
+};
+
+// ══════════════════════════════════════════
+// FUND SPLIT
+// ══════════════════════════════════════════
+let spRows=[];
+
+function buildSplit(){
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="stitle">💰 Fund Split · Money to Divide · แบ่งเงินกองทุน</div>`;
+  div.appendChild(rateBar('sp'));
+  const fc=document.createElement('div');fc.className='card card-gold';
+  fc.innerHTML=`
+    <div class="ctitle">➕ New Allocation <span class="pill p-gold">New</span></div>
+    <div id="spHelpWrap" style="margin-bottom:11px;"></div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Session Label</label><input type="text" id="sp_lbl" placeholder="e.g. May 2025 – Fortnightly invest"></div>
+      <div class="field"><label>Date (วันที่)</label><input type="date" id="sp_dt" value="${today()}"></div>
+      <div class="field"><label>Total Amount (ยอดรวม)</label><input type="number" id="sp_amt" placeholder="0" oninput="spCalc()"></div>
+      <div class="field"><label>Currency (สกุลเงิน)</label>
+        <select id="sp_cur" onchange="spCalc()">${allCurs().map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="fxc" id="sp_fx"></div>
+    <div class="frhdr"><span>Fund Name</span><span>Type</span><span>% Alloc</span><span>Amount (THB)</span><span>USD equiv.</span><span></span></div>
+    <div class="frows" id="sp_rows"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <div id="sp_pct" class="pcwarn">0% / 100%</div>
+      <button class="btn b-ghost" style="font-size:.59rem;padding:4px 9px;" onclick="spAdd()">+ Row</button>
+      <button class="btn b-ghost" style="font-size:.59rem;padding:4px 9px;" onclick="spSync()">↺ Sync Funds</button>
+    </div>
+    <div id="sp_sum"></div>
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+      <button class="btn b-gold" onclick="spSave()">💾 Save Allocation</button>
+      <button class="btn b-ghost" onclick="spClear()">Clear</button>
+      <span id="sp_ok" style="font-size:.6rem;color:var(--green);display:none;">✓ Saved</span>
+    </div>
+  `;
+  div.appendChild(fc);
+  const hc=document.createElement('div');hc.className='card';
+  hc.innerHTML=`
+    <div class="ctitle">📂 Saved Allocations <span class="pill p-gold" id="sp_cnt">0</span></div>
+    <div id="sp_hist"></div>
+  `;
+  div.appendChild(hc);
+  setTimeout(()=>{
+    if(!spRows.length)spInitRows();spRenderRows();spRenderHist();
+    const w=document.getElementById('spHelpWrap');
+    if(w&&!w.hasChildNodes()) w.appendChild(helpBtn('Fund Split — Help Guide',[
+      '##Purpose / วัตถุประสงค์',
+      'ใช้แบ่งเงินลงทุนออกเป็นหลายกองทุนตามสัดส่วนที่กำหนด แล้วบันทึกการแบ่งนั้นไว้',
+      '##Fields / ช่องที่ต้องกรอก',
+      '<b>Session Label</b> — ชื่อรายการ เช่น "Fortnightly May 2025" เพื่อง่ายต่อการค้นหาภายหลัง',
+      '<b>Date</b> — วันที่ทำการแบ่งเงิน',
+      '<b>Total Amount</b> — จำนวนเงินรวมทั้งหมดที่จะนำไปลงทุน',
+      '<b>Currency</b> — สกุลเงินของยอดรวม (ถ้าใส่ AUD จะแปลงเป็น THB อัตโนมัติ)',
+      '##Allocation Table',
+      '<b>Fund Name</b> — ชื่อกองทุนที่ต้องการลงทุน',
+      '<b>Type</b> — ประเภทกองทุน (ระบบตรวจจับอัตโนมัติ)',
+      '<b>% Alloc</b> — เปอร์เซ็นต์ที่จะแบ่งให้กองทุนนี้ (รวมต้องได้ 100%)',
+      '<b>Amount (THB)</b> — จำนวนเงิน THB ที่คำนวณอัตโนมัติ (ปัดเป็นทวีคูณ 5)',
+      '<b>USD equiv.</b> — มูลค่าเทียบเท่า USD คำนวณอัตโนมัติ',
+      '##Tips',
+      'กด ↺ Sync เพื่อดึงรายชื่อกองทุนจากหน้า Fund Pages มาอัตโนมัติ',
+      'รวม % ต้องได้ 100% พอดีก่อนกด Save',
+    ]));
+  },0);
+  return div;
+}
+
+function spInitRows(){
+  spRows=S.fundPages.length>0
+    ?S.fundPages.map(p=>({name:p.name,type:p.fundType||'Other',pct:'',_t:0,_u:0}))
+    :[{name:'',type:'Other',pct:'',_t:0,_u:0}];
+}
+function spRenderRows(){
+  const c=document.getElementById('sp_rows');if(!c)return;
+  c.innerHTML='';
+  spRows.forEach((row,i)=>{
+    const r=document.createElement('div');r.className='fr';
+    r.innerHTML=`
+      <input type="text" value="${esc(row.name)}" placeholder="Fund name…" list="dl_funds" oninput="spUpd(${i},'name',this.value)">
+      <div>${TYPE_TAG[row.type]||TYPE_TAG.Other}</div>
+      <input type="number" min="0" max="100" step="0.1" value="${esc(String(row.pct))}" placeholder="e.g. 33.3" oninput="spUpd(${i},'pct',this.value)" style="text-align:center;">
+      <div class="cvg" id="spt${i}">—</div>
+      <div class="cvb" id="spu${i}">—</div>
+      <button class="btn b-ghost" style="width:24px;height:24px;padding:0;font-size:.8rem;justify-content:center;" onclick="spDel(${i})">×</button>
+    `;
+    c.appendChild(r);
+  });spCalc();
+}
+window.spUpd=function(i,f,v){
+  spRows[i][f]=v;
+  if(f==='pct'){
+    // Only recalculate — do NOT re-render rows (would destroy the input cursor)
+    spCalc();
+  } else if(f==='name'){
+    const d=detectFund(v);if(d)spRows[i].type=d.t||'Other';
+    // Update only the type tag cell without full re-render
+    const rows=document.querySelectorAll('#sp_rows .fr');
+    if(rows[i]){
+      const typeCell=rows[i].querySelector('div');
+      if(typeCell) typeCell.innerHTML=TYPE_TAG[spRows[i].type]||TYPE_TAG.Other;
+    }
+    spCalc();
+  }
+};
+window.spAdd=function(){spRows.push({name:'',type:'Other',pct:'',_t:0,_u:0});spRenderRows();};
+window.spDel=function(i){spRows.splice(i,1);spRenderRows();};
+window.spSync=function(){spRows=S.fundPages.map(p=>({name:p.name,type:p.fundType||'Other',pct:'',_t:0,_u:0}));spRenderRows();};
+
+window.spCalc=function(){
+  const raw=parseFloat(document.getElementById('sp_amt')?.value)||0;
+  const cur=document.getElementById('sp_cur')?.value||'THB';
+  const tot=toTHB(raw,cur);
+  const fxEl=document.getElementById('sp_fx');
+  if(fxEl)fxEl.innerHTML=cur!=='THB'&&raw>0?`<div class="fxn">${fmtN(raw)} ${cur}</div><span class="fxa">→</span><div class="fxn">฿${fmtN(tot)} <small style="color:var(--text3);"> @ ${S.rates[cur]||1}</small></div>`:'';
+  const tp=spRows.reduce((s,r)=>s+(parseFloat(r.pct)||0),0);
+  const pEl=document.getElementById('sp_pct');
+  if(pEl){pEl.textContent=`${tp.toFixed(1)}% / 100%`;pEl.className=Math.abs(tp-100)<0.01||!spRows.length?'pcok':'pcwarn';}
+  let run=0;
+  spRows.forEach((row,i)=>{
+    const pct=parseFloat(row.pct)||0;
+    const rounded=i===spRows.length-1&&tot>0?(tot-run):rn5(tot*pct/100);
+    if(i<spRows.length-1)run+=rounded;
+    row._t=rounded;row._u=rounded/(S.rates.USD||1);
+    const te=document.getElementById(`spt${i}`),ue=document.getElementById(`spu${i}`);
+    if(te)te.textContent=tot>0?`฿${fmtN(rounded)}`:'—';
+    if(ue)ue.textContent=tot>0?`$${fmtN(row._u,2)}`:'—';
+  });
+  const sd=document.getElementById('sp_sum');
+  if(sd&&tot>0&&spRows.length){
+    sd.innerHTML=`<div class="tw" style="margin-top:8px;"><table>
+      <thead><tr><th>#</th><th>Fund</th><th>%</th><th class="tr">THB</th><th class="tr">AUD</th><th class="tr">USD</th></tr></thead>
+      <tbody>${spRows.map((r,i)=>`<tr>
+        <td class="tmono tpurp">${i+1}</td>
+        <td><b>${esc(r.name||'—')}</b> ${TYPE_TAG[r.type]||''}</td>
+        <td><span class="pill p-gold">${r.pct||0}%</span></td>
+        <td class="tr tmono tg">฿${fmtN(r._t||0)}</td>
+        <td class="tr tmono tgold">A$${fmtN((r._t||0)/(S.rates.AUD||1),2)}</td>
+        <td class="tr tmono tblue">$${fmtN(r._u||0,2)}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  }else if(sd)sd.innerHTML='';
+};
+window.spSave=function(){
+  const amt=parseFloat(document.getElementById('sp_amt')?.value)||0;
+  if(!amt){customAlert('Enter total amount / กรุณาใส่ยอดเงิน');return;}
+  const cur=document.getElementById('sp_cur')?.value||'THB';
+  S.spSessions.unshift({
+    id:'ss_'+Date.now(),
+    date:document.getElementById('sp_dt')?.value||today(),
+    label:document.getElementById('sp_lbl')?.value||'',
+    amt,cur,thb:toTHB(amt,cur),
+    splits:spRows.map(r=>({name:r.name,type:r.type,pct:r.pct,thb:r._t||0,usd:r._u||0,aud:(r._t||0)/(S.rates.AUD||1)}))
+  });
+  saveData();spRenderHist();
+  const ok=document.getElementById('sp_ok');if(ok){ok.style.display='inline';setTimeout(()=>ok.style.display='none',2000);}
+};
+window.spClear=function(){['sp_lbl','sp_amt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});spRows=[];spInitRows();spRenderRows();};
+
+// DELETE with explicit event stop — key fix
+function spRenderHist(){
+  const c=document.getElementById('sp_hist');if(!c)return;
+  const cnt=document.getElementById('sp_cnt');if(cnt)cnt.textContent=S.spSessions.length;
+  if(!S.spSessions.length){c.innerHTML='<div class="empty">No saved allocations yet / ยังไม่มีรายการที่บันทึก</div>';return;}
+  c.innerHTML='';
+  S.spSessions.forEach(s=>{
+    const totThb=s.splits.reduce((x,r)=>x+(r.thb||0),0);
+    const a=document.createElement('div');a.className='acc';
+
+    // header
+    const header=document.createElement('div');header.className='ach';
+    header.innerHTML=`
+      <div class="ahl">
+        <span class="ahdate">${s.date}</span>
+        <span class="ahlbl">${esc(s.label||'Allocation')} — <b style="color:var(--golddk);">${s.cur} ${fmtN(s.amt)}</b> (฿${fmtN(s.thb||totThb)})</span>
+      </div>
+      <div class="ahbdg"><span class="pill p-gold">${s.splits.length} funds</span></div>
+      <span class="aharr">▾</span>`;
+    header.addEventListener('click',()=>ta(header));
+    const sdelBtn=mkDelBtn('🗑',function(){
+      customConfirm('Delete this allocation?','ลบรายการนี้? ไม่สามารถกู้คืนได้',function(){
+        S.spSessions=S.spSessions.filter(x=>x.id!==sIdCopy);
+        saveData();spRenderHist();
+      });
+    });
+    sdelBtn.style.cssText='padding:4px 8px;font-size:.7rem;margin-left:4px;flex-shrink:0;';
+    sdelBtn.title='Delete this allocation';
+    header.querySelector('.ahbdg').appendChild(sdelBtn);
+
+    // body
+    const body=document.createElement('div');body.className='acb';
+    body.innerHTML=`<div class="tw"><table>
+      <thead><tr><th>#</th><th>Fund</th><th>%</th><th class="tr">THB</th><th class="tr">AUD</th><th class="tr">USD</th></tr></thead>
+      <tbody>${s.splits.map((r,i)=>`<tr>
+        <td class="tmono tpurp">${i+1}</td>
+        <td>${esc(r.name)} ${TYPE_TAG[r.type]||''}</td>
+        <td><span class="pill p-gold">${r.pct||0}%</span></td>
+        <td class="tr tmono tg">฿${fmtN(r.thb||0)}</td>
+        <td class="tr tmono tgold">A$${fmtN(r.aud||(r.thb/(S.rates.AUD||1)),2)}</td>
+        <td class="tr tmono tblue">$${fmtN(r.usd||0,2)}</td>
+      </tr>`).join('')}
+      <tr style="background:var(--surface2);font-weight:600;">
+        <td colspan="3" class="tgold">Total</td>
+        <td class="tr tmono tg">฿${fmtN(totThb)}</td>
+        <td class="tr tmono tgold">A$${fmtN(totThb/(S.rates.AUD||1),2)}</td>
+        <td class="tr tmono tblue">$${fmtN(totThb/(S.rates.USD||1),2)}</td>
+      </tr></tbody>
+    </table></div>`;
+    const delRow=document.createElement('div');
+    delRow.style.cssText='margin-top:10px;display:flex;justify-content:flex-end;';
+    const sIdCopy=s.id;
+    delRow.appendChild(mkDelBtn('🗑 Delete Allocation',function(){
+      customConfirm('Delete this allocation?','ลบรายการนี้? ไม่สามารถกู้คืนได้',function(){
+        S.spSessions=S.spSessions.filter(x=>x.id!==sIdCopy);
+        saveData();spRenderHist();
+      });
+    }));
+    body.appendChild(delRow);
+
+    a.appendChild(header);a.appendChild(body);
+    c.appendChild(a);
+  });
+}
+
+// ══════════════════════════════════════════
+// FUND PAGE
+// ══════════════════════════════════════════
+function buildFundPage(pg){
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="stitle">${esc(pg.name)} · ${TYPE_TAG[pg.fundType||'Other']||''} · Investment Log</div>`;
+  const sc=document.createElement('div');sc.className='card';
+  sc.innerHTML=`
+    <div class="ctitle">⚙️ Fund Settings</div>
+    <div class="frow">
+      <div class="field"><label>Fund Name</label><input value="${esc(pg.name)}" list="dl_funds" oninput="ufp('${pg.id}','name',this.value)"></div>
+      <div class="field"><label>Fund Type</label>
+        <select onchange="ufp('${pg.id}','fundType',this.value)">
+          ${['ETF','MutualFund','Stock','Crypto','Bond','Other'].map(t=>`<option ${t===(pg.fundType||'Other')?'selected':''}>${t}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>Country</label>
+        <select onchange="ufp('${pg.id}','country',this.value)">
+          ${['Thailand 🇹🇭','Australia 🇦🇺','USA 🇺🇸','Other'].map(c=>`<option ${c===(pg.country||'Thailand 🇹🇭')?'selected':''}>${esc(c)}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>Default Currency</label>
+        <select onchange="ufp('${pg.id}','currency',this.value)">
+          ${allCurs().map(c=>`<option value="${c}" ${c===(pg.currency||'THB')?'selected':''}>${c}</option>`).join('')}
+        </select></div>
+    </div>
+    <div style="margin-top:9px;display:flex;justify-content:flex-end;">
+      <button class="delbtn" onclick="delFundPage('${pg.id}')">🗑 Delete Page</button>
+    </div>
+  `;
+  div.appendChild(sc);
+  div.appendChild(rateBar('fp_'+pg.id));
+  const ec=document.createElement('div');ec.className='card card-gold';
+  ec.innerHTML=`
+    <div class="ctitle">➕ New Investment Entry <span class="pill p-green">Deposit</span></div>
+    <div id="entHelpWrap_${pg.id}" style="margin-bottom:10px;"></div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Transfer Date (วันโอน)</label><input type="date" id="ef_td_${pg.id}" value="${today()}"></div>
+      <div class="field"><label>Invest Date (วันลงทุน)</label><input type="date" id="ef_id_${pg.id}"></div>
+      <div class="field"><label>Transaction Type</label><select id="ef_tt_${pg.id}"><option value="DEPOSIT">DEPOSIT (ฝาก)</option></select></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Amount (จำนวนเงิน)</label><input type="number" id="ef_amt_${pg.id}" placeholder="0.00" oninput="efCalc('${pg.id}')"></div>
+      <div class="field"><label>Currency (สกุลเงิน)</label>
+        <select id="ef_cur_${pg.id}" onchange="efCalc('${pg.id}')">
+          ${allCurs().map(c=>`<option value="${c}" ${c===(pg.currency||'THB')?'selected':''}>${c}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>Broker Fee (ค่าธรรมเนียม)</label><input type="number" id="ef_fee_${pg.id}" value="0" oninput="efCalc('${pg.id}')"></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Net Amount — auto</label><input type="number" id="ef_net_${pg.id}" readonly></div>
+      <div class="field"><label>≈ THB — auto</label><input type="number" id="ef_thb_${pg.id}" readonly style="color:var(--golddk);"></div>
+      <div class="field"><label>≈ AUD — auto</label><input type="number" id="ef_aud_${pg.id}" readonly style="color:var(--gold);"></div>
+      <div class="field"><label>≈ USD — auto</label><input type="number" id="ef_usd_${pg.id}" readonly style="color:var(--blue);"></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>ATO Tax Section</label><select id="ef_ato_${pg.id}">${ATO_OPTS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></div>
+      <div class="field" style="grid-column:span 2;"><label>Notes</label><input type="text" id="ef_nt_${pg.id}" placeholder="Optional…"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn b-gold" onclick="addEntry('${pg.id}')">💾 Save Entry</button>
+      <button class="btn b-ghost" onclick="clrEf('${pg.id}')">Clear</button>
+      <span id="ef_ok_${pg.id}" style="font-size:.6rem;color:var(--green);display:none;">✓ Saved</span>
+    </div>
+  `;
+  div.appendChild(ec);
+  const hc=document.createElement('div');hc.className='card';
+  hc.innerHTML=`
+    <div class="ctitle">📋 Entry Log — ${esc(pg.name)} <span class="pill p-gold" id="fhcnt_${pg.id}"></span></div>
+    <div class="sgrid" id="fhst_${pg.id}"></div>
+    <div id="fhacc_${pg.id}"></div>
+  `;
+  div.appendChild(hc);
+  setTimeout(()=>{
+    efCalc(pg.id);renderFH(pg.id);
+    const w=document.getElementById('entHelpWrap_'+pg.id);
+    if(w&&!w.hasChildNodes()) w.appendChild(helpBtn('New Investment Entry — Help',[
+      '##Purpose',
+      'บันทึกรายการเงินที่โอนเข้าลงทุนในกองทุนนี้',
+      '##Fields',
+      '<b>Transfer Date (วันโอน)</b> — วันที่โอนเงินออกจากบัญชี',
+      '<b>Invest Date (วันลงทุน)</b> — วันที่เงินถูกซื้อกองทุนจริง (อาจต่างจากวันโอน 1-2 วัน)',
+      '<b>Transaction Type</b> — DEPOSIT = ฝาก/ซื้อ',
+      '<b>Amount</b> — จำนวนเงินที่โอน (ก่อนหักค่าธรรมเนียม)',
+      '<b>Currency</b> — สกุลเงินที่ใช้ลงทุน (THB, AUD, USD ฯลฯ)',
+      '<b>Broker Fee</b> — ค่าธรรมเนียมที่จ่าย (ถ้าไม่มีให้ใส่ 0)',
+      '<b>Net Amount</b> — ยอดสุทธิหลังหักค่าธรรมเนียม (คำนวณอัตโนมัติ)',
+      '<b>≈ THB</b> — มูลค่าเทียบเป็น THB (คำนวณอัตโนมัติจากเรทในแถบด้านบน)',
+      '<b>≈ AUD</b> — มูลค่าเทียบเป็น AUD (คำนวณอัตโนมัติ)',
+      '<b>≈ USD</b> — มูลค่าเทียบเป็น USD (คำนวณอัตโนมัติ)',
+      '<b>ATO Tax Section</b> — หมวดภาษีออสเตรเลีย (สำหรับทำ Tax Return)',
+      '<b>Notes</b> — หมายเหตุเพิ่มเติม',
+      '##ATO Sections',
+      '<b>CGT section</b> — กำไร/ขาดทุนจากการขายทรัพย์สิน (Capital Gains Tax)',
+      '<b>Forex + CGT</b> — มีทั้ง FX gain และ CGT',
+      '<b>Other Income / Forex</b> — กำไรจากอัตราแลกเปลี่ยนอย่างเดียว',
+      '<b>Foreign Income</b> — เงินปันผล/ดอกเบี้ยจากต่างประเทศ',
+      '<b>Tracking only</b> — ติดตามเฉยๆ ไม่ต้องรายงาน ATO',
+    ]));
+  },0);
+  return div;
+}
+
+window.ufp=function(id,f,v){const pg=S.fundPages.find(p=>p.id===id);if(!pg)return;pg[f]=v;saveData();if(f==='name')renderTabs();};
+window.efCalc=function(id){
+  const amt=parseFloat(document.getElementById(`ef_amt_${id}`)?.value)||0;
+  const fee=parseFloat(document.getElementById(`ef_fee_${id}`)?.value)||0;
+  const cur=document.getElementById(`ef_cur_${id}`)?.value||'THB';
+  const net=amt-fee,thb=toTHB(net,cur),aud=thb/(S.rates.AUD||1),usd=thb/(S.rates.USD||1);
+  const sv4=(fid,v)=>{const e=document.getElementById(fid);if(e)e.value=isNaN(v)?'':v.toFixed(4);};
+  sv4(`ef_net_${id}`,net);sv4(`ef_thb_${id}`,thb);sv4(`ef_aud_${id}`,aud);sv4(`ef_usd_${id}`,usd);
+};
+window.addEntry=function(id){
+  const g=f=>document.getElementById(`ef_${f}_${id}`)?.value||'';
+  const gn=f=>parseFloat(document.getElementById(`ef_${f}_${id}`)?.value)||0;
+  if(!gn('amt')){customAlert('Enter amount / กรุณาใส่จำนวนเงิน');return;}
+  const cur=document.getElementById(`ef_cur_${id}`)?.value||'THB';
+  const net=gn('amt')-gn('fee'),thb=toTHB(net,cur);
+  const e={eid:'e_'+Date.now(),transferDate:g('td'),investDate:g('id'),type:'DEPOSIT',currency:cur,amount:gn('amt'),fee:gn('fee'),net,netTHB:thb,netAUD:thb/(S.rates.AUD||1),netUSD:thb/(S.rates.USD||1),ato:g('ato'),notes:g('nt'),snap:{...S.rates}};
+  const pg=S.fundPages.find(p=>p.id===id);if(!pg)return;
+  if(!pg.entries)pg.entries=[];
+  pg.entries.unshift(e);saveData();renderFH(id);clrEf(id);
+  const ok=document.getElementById(`ef_ok_${id}`);if(ok){ok.style.display='inline';setTimeout(()=>ok.style.display='none',2000);}
+};
+window.clrEf=function(id){
+  ['td','id','nt'].forEach(f=>{const e=document.getElementById(`ef_${f}_${id}`);if(e)e.value=f==='td'?today():'';});
+  const ae=document.getElementById(`ef_amt_${id}`);if(ae)ae.value='';
+  const fe=document.getElementById(`ef_fee_${id}`);if(fe)fe.value='0';
+  efCalc(id);
+};
+window.delEntry=function(pgId,eid){
+  customConfirm('Delete this entry?','ลบรายการนี้? ไม่สามารถกู้คืนได้',function(){
+    const pg=S.fundPages.find(p=>p.id===pgId);if(!pg)return;
+    const entry=(pg.entries||[]).find(e=>e.eid===eid);
+    // Remove entry from fund page
+    pg.entries=(pg.entries||[]).filter(e=>e.eid!==eid);
+    // If it was a WITHDRAW entry, also remove from S.withdrawals
+    if(entry&&entry.type==='WITHDRAW'){
+      if(entry.wdId){
+        S.withdrawals=S.withdrawals.filter(w=>w.id!==entry.wdId);
+      } else {
+        S.withdrawals=S.withdrawals.filter(w=>w.fundEntryId!==eid);
+      }
+    }
+    saveData();
+    renderPages(); // rebuild all pages so both fund and withdraw reflect deletion
+  });
+};
+
+function mkDelBtn(label,fn){
+  const b=document.createElement('button');
+  b.className='delbtn';b.textContent=label;
+  b.addEventListener('click',function(ev){
+    ev.stopPropagation();ev.preventDefault();fn();
+  });
+  return b;
+}
+
+// ── HELP POPUP ──
+function showHelp(title,lines){
+  let ov=document.getElementById('helpOverlay');
+  if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='helpOverlay';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(92,61,14,.42);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;';
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  const box=document.createElement('div');
+  box.style.cssText='background:var(--surface);border:1.5px solid var(--border2);border-radius:14px;padding:22px 24px;max-width:480px;width:92%;box-shadow:0 4px 28px rgba(140,100,10,.22);max-height:82vh;overflow-y:auto;';
+  const hdr=document.createElement('div');
+  hdr.style.cssText='font-family:"Syne",sans-serif;font-weight:700;font-size:.9rem;color:var(--brown);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+  hdr.innerHTML=`<span>ℹ️ ${title}</span>`;
+  const cls=document.createElement('button');
+  cls.textContent='✕';cls.style.cssText='background:none;border:none;cursor:pointer;font-size:1rem;color:var(--text3);';
+  cls.addEventListener('click',()=>ov.remove());
+  hdr.appendChild(cls);box.appendChild(hdr);
+  lines.forEach(line=>{
+    if(line.startsWith('##')){
+      const d=document.createElement('div');
+      d.style.cssText='font-size:.6rem;font-weight:700;color:var(--golddk);text-transform:uppercase;letter-spacing:.1em;margin:11px 0 5px;';
+      d.textContent=line.slice(2).trim();box.appendChild(d);
+    } else {
+      const d=document.createElement('div');
+      d.style.cssText='font-size:.7rem;color:var(--text2);line-height:1.6;margin-bottom:5px;padding:4px 8px;background:var(--surface2);border-radius:4px;border-left:2px solid var(--border2);';
+      d.innerHTML=line;box.appendChild(d);
+    }
+  });
+  ov.appendChild(box);document.body.appendChild(ov);
+}
+window.showHelp=showHelp;
+
+function helpBtn(title,lines){
+  const b=document.createElement('button');
+  b.className='helpbtn';b.innerHTML='ℹ️ Help';
+  b.addEventListener('click',ev=>{ev.stopPropagation();showHelp(title,lines);});
+  return b;
+}
+
+function renderFH(id){
+  const pg=S.fundPages.find(p=>p.id===id);if(!pg)return;
+  const entries=pg.entries||[];
+  const cnt=document.getElementById(`fhcnt_${id}`);if(cnt)cnt.textContent=entries.length;
+  const deps=entries.filter(e=>e.type==='DEPOSIT'),wds=entries.filter(e=>e.type==='WITHDRAW');
+  const tIn=deps.reduce((s,e)=>s+e.netTHB,0),tOut=wds.reduce((s,e)=>s+e.netTHB,0);
+  const st=document.getElementById(`fhst_${id}`);
+  if(st)st.innerHTML=`
+    <div class="sbox"><div class="slbl">Total Deposited</div><div class="sval" style="font-size:.92rem;color:var(--green);">฿${fmtN(tIn)}</div><div class="ssub">${deps.length} entries</div></div>
+    <div class="sbox"><div class="slbl">Total Withdrawn</div><div class="sval" style="font-size:.92rem;color:var(--red);">฿${fmtN(tOut)}</div><div class="ssub">${wds.length} entries</div></div>
+    <div class="sbox"><div class="slbl">Net (THB)</div><div class="sval" style="font-size:.92rem;color:${tIn-tOut>=0?'var(--green)':'var(--red)'};">฿${fmtN(tIn-tOut)}</div></div>
+    <div class="sbox"><div class="slbl">Net (AUD)</div><div class="sval" style="font-size:.92rem;color:var(--golddk);">A$${fmtN((tIn-tOut)/(S.rates.AUD||1),2)}</div></div>
+  `;
+  const ac=document.getElementById(`fhacc_${id}`);if(!ac)return;
+  if(!entries.length){ac.innerHTML='<div class="empty">No entries yet / ยังไม่มีรายการ</div>';return;}
+  ac.innerHTML='';
+  entries.forEach(e=>{
+    const isD=e.type==='DEPOSIT';
+    const a=document.createElement('div');a.className='acc';
+    const header=document.createElement('div');header.className='ach';
+    header.innerHTML=`
+      <div class="ahl">
+        <span class="ahdate">${e.investDate||e.transferDate||'—'}</span>
+        <span class="ahlbl">
+          <span class="pill ${isD?'p-green':'p-red'}">${e.type}</span>
+          ${fmtN(e.amount)} ${esc(e.currency)} → <b style="color:var(--golddk);">฿${fmtN(e.netTHB)}</b>
+          ${e.type==='WITHDRAW'?`<span style="font-size:.57rem;color:var(--green);background:rgba(45,122,79,.1);border:1px solid rgba(45,122,79,.2);border-radius:3px;padding:1px 5px;margin-left:4px;">⇄ Linked</span>`:''}
+          ${e.notes?`<span style="color:var(--text3);font-size:.61rem;"> · ${esc(e.notes)}</span>`:''}
+        </span>
+      </div>
+      <div class="ahbdg"><span class="pill p-blue" style="font-size:.52rem;">${esc(e.ato||'—')}</span></div>
+      <span class="aharr">▾</span>`;
+    header.addEventListener('click',()=>ta(header));
+    // Quick-delete button directly on header (no need to expand)
+    const hdelBtn=mkDelBtn('🗑',()=>delEntry(pg.id,e.eid));
+    hdelBtn.style.cssText='padding:4px 8px;font-size:.7rem;margin-left:4px;flex-shrink:0;';
+    hdelBtn.title='Delete this entry';
+    header.querySelector('.ahbdg').appendChild(hdelBtn);
+    const body=document.createElement('div');body.className='acb';
+    body.innerHTML=`<div class="frow" style="gap:8px 12px;">
+      ${dv('TRANSFER DATE',e.transferDate||'—')}
+      ${dv('INVEST DATE',e.investDate||'—')}
+      ${dv('AMOUNT',`${fmtN(e.amount)} ${esc(e.currency)}`,'var(--golddk)',true)}
+      ${dv('FEE',`${fmtN(e.fee)} ${esc(e.currency)}`)}
+      ${dv('NET THB',`฿${fmtN(e.netTHB)}`,'var(--green)',true)}
+      ${dv('NET AUD',`A$${fmtN(e.netAUD||0,4)}`,'var(--golddk)')}
+      ${dv('NET USD',`$${fmtN(e.netUSD||0,4)}`,'var(--blue)')}
+      ${dv('ATO',esc(e.ato||'—'))}
+    </div>`;
+    const delRow=document.createElement('div');
+    delRow.style.cssText='margin-top:9px;display:flex;justify-content:flex-end;';
+    const eidCopy=e.eid, pgIdCopy=pg.id;
+    delRow.appendChild(mkDelBtn('🗑 Delete Entry',()=>delEntry(pgIdCopy,eidCopy)));
+    body.appendChild(delRow);
+    a.appendChild(header);a.appendChild(body);
+    ac.appendChild(a);
+  });
+}
+
+// ══════════════════════════════════════════
+// WITHDRAW PAGE
+// ══════════════════════════════════════════
+function buildWithdraw(){
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="stitle">🏧 Withdraw · ถอนเงินจากกองทุน</div>`;
+  div.appendChild(rateBar('wd'));
+  const fc=document.createElement('div');fc.className='card card-gold';
+  fc.innerHTML=`
+    <div class="ctitle">🏧 New Withdrawal <span class="pill p-red">Withdraw</span></div>
+    <div id="wdHelpWrap" style="margin-bottom:10px;"></div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Fund (กองทุน)</label>
+        <select id="wd_fund">
+          <option value="">— Select Fund —</option>
+          ${S.fundPages.map(p=>`<option value="${p.id}">${esc(p.name)}${p.fundType?' ('+p.fundType+')':''}</option>`).join('')}
+        </select></div>
+      <div class="field"><label>Withdraw Date</label><input type="date" id="wd_dt" value="${today()}"></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Amount</label><input type="number" id="wd_amt" placeholder="0.00" oninput="wdCalc()"></div>
+      <div class="field"><label>Currency</label><select id="wd_cur" onchange="wdCalc()">${allCurs().map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>Broker Fee</label><input type="number" id="wd_fee" value="0" oninput="wdCalc()"></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>Net in THB — auto</label><input type="number" id="wd_thb" readonly style="color:var(--red);"></div>
+      <div class="field"><label>Net in AUD — auto</label><input type="number" id="wd_aud" readonly style="color:var(--golddk);"></div>
+      <div class="field"><label>Net in USD — auto</label><input type="number" id="wd_usd" readonly style="color:var(--blue);"></div>
+    </div>
+    <div class="frow" style="margin-bottom:10px;">
+      <div class="field"><label>ATO Tax Section</label><select id="wd_ato">${ATO_OPTS.map(a=>`<option>${esc(a)}</option>`).join('')}</select></div>
+      <div class="field" style="grid-column:span 2;"><label>Notes</label><input type="text" id="wd_nt" placeholder="Optional…"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn b-gold" onclick="saveWD()">💾 Save Withdrawal</button>
+      <button class="btn b-ghost" onclick="clrWD()">Clear</button>
+      <span id="wd_ok" style="font-size:.6rem;color:var(--green);display:none;">✓ Saved</span>
+    </div>
+  `;
+  div.appendChild(fc);
+  const totWD=S.withdrawals.reduce((s,w)=>s+w.netTHB,0);
+  const sc=document.createElement('div');sc.className='card';
+  sc.innerHTML=`
+    <div class="ctitle">📊 Summary</div>
+    <div class="sgrid">
+      <div class="sbox"><div class="slbl">Total Withdrawn</div><div class="sval" style="font-size:.9rem;color:var(--red);">฿${fmtN(totWD)}</div><div class="ssub">${S.withdrawals.length} record(s)</div></div>
+      <div class="sbox"><div class="slbl">≈ AUD</div><div class="sval" style="font-size:.9rem;color:var(--golddk);">A$${fmtN(totWD/(S.rates.AUD||1),2)}</div></div>
+      <div class="sbox"><div class="slbl">≈ USD</div><div class="sval" style="font-size:.9rem;color:var(--blue);">$${fmtN(totWD/(S.rates.USD||1),2)}</div></div>
+    </div>
+  `;
+  div.appendChild(sc);
+  const hc=document.createElement('div');hc.className='card';
+  hc.innerHTML=`<div class="ctitle">📂 Withdrawal History <span class="pill p-red" id="wd_cnt">0</span></div><div id="wd_hist"></div>`;
+  div.appendChild(hc);
+  setTimeout(()=>{
+    wdCalc();renderWD();
+    const w=document.getElementById('wdHelpWrap');
+    if(w&&!w.hasChildNodes()) w.appendChild(helpBtn('Withdraw — Help',[
+      '##Purpose',
+      'บันทึกรายการถอนเงิน/ขายกองทุน และระบุว่าถอนออกจากกองทุนไหน',
+      '##Fields',
+      '<b>Fund</b> — เลือกกองทุนที่ต้องการถอน (มาจากหน้ากองทุนที่สร้างไว้)',
+      '<b>Withdraw Date</b> — วันที่ทำรายการถอน',
+      '<b>Amount</b> — จำนวนเงินที่ถอน (ก่อนหักค่าธรรมเนียม)',
+      '<b>Currency</b> — สกุลเงินที่ได้รับกลับมา',
+      '<b>Broker Fee</b> — ค่าธรรมเนียมการขาย/ถอน',
+      '<b>Net in THB</b> — ยอดสุทธิแปลงเป็น THB (คำนวณอัตโนมัติ)',
+      '<b>Net in AUD</b> — ยอดสุทธิแปลงเป็น AUD (คำนวณอัตโนมัติ)',
+      '<b>Net in USD</b> — ยอดสุทธิแปลงเป็น USD (คำนวณอัตโนมัติ)',
+      '<b>ATO Tax Section</b> — หมวดภาษีสำหรับ Tax Return',
+      '##Note',
+      'รายการ Withdraw จะถูกบันทึกทั้งในหน้านี้ และส่งกลับไปแสดงใน Entry Log ของหน้ากองทุนนั้นด้วยอัตโนมัติ',
+    ]));
+  },0);
+  return div;
+}
+window.wdCalc=function(){
+  const amt=parseFloat(document.getElementById('wd_amt')?.value)||0;
+  const fee=parseFloat(document.getElementById('wd_fee')?.value)||0;
+  const cur=document.getElementById('wd_cur')?.value||'THB';
+  const thb=toTHB(amt-fee,cur);
+  const s4=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v.toFixed(4);};
+  s4('wd_thb',thb);s4('wd_aud',thb/(S.rates.AUD||1));s4('wd_usd',thb/(S.rates.USD||1));
+};
+window.saveWD=function(){
+  const fid=document.getElementById('wd_fund')?.value;
+  const amt=parseFloat(document.getElementById('wd_amt')?.value)||0;
+  if(!fid){customAlert('Select a fund / กรุณาเลือกกองทุน');return;}
+  if(!amt){customAlert('Enter amount / กรุณาใส่จำนวนเงิน');return;}
+  const cur=document.getElementById('wd_cur')?.value||'THB';
+  const fee=parseFloat(document.getElementById('wd_fee')?.value)||0;
+  const thb=toTHB(amt-fee,cur);
+  const weid='ew_'+Date.now();
+  const w={id:'wd_'+Date.now(),fundEntryId:weid,date:document.getElementById('wd_dt')?.value||today(),fundId:fid,fundName:S.fundPages.find(p=>p.id===fid)?.name||fid,currency:cur,amount:amt,fee,net:amt-fee,netTHB:thb,netAUD:thb/(S.rates.AUD||1),netUSD:thb/(S.rates.USD||1),ato:document.getElementById('wd_ato')?.value||'',notes:document.getElementById('wd_nt')?.value||''};
+  S.withdrawals.unshift(w);
+  const pg=S.fundPages.find(p=>p.id===fid);
+  if(pg){if(!pg.entries)pg.entries=[];pg.entries.unshift({eid:weid,wdId:w.id,transferDate:w.date,investDate:w.date,type:'WITHDRAW',currency:cur,amount:amt,fee,net:w.net,netTHB:thb,netAUD:w.netAUD,netUSD:w.netUSD,ato:w.ato,notes:w.notes,snap:{...S.rates}});}
+  saveData();renderWD();
+  const ok=document.getElementById('wd_ok');if(ok){ok.style.display='inline';setTimeout(()=>ok.style.display='none',2000);}
+};
+window.clrWD=function(){
+  ['wd_amt','wd_nt'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const f=document.getElementById('wd_fee');if(f)f.value='0';wdCalc();
+};
+window.delWD=function(id){
+  customConfirm('Delete this withdrawal?','ลบรายการนี้? ข้อมูลจะถูกลบออกจากหน้ากองทุนด้วย',function(){
+    const wd=S.withdrawals.find(w=>w.id===id);
+    if(wd){
+      // 1. Remove from withdrawals list
+      S.withdrawals=S.withdrawals.filter(w=>w.id!==id);
+      // 2. Remove the mirrored WITHDRAW entry from the fund page
+      const pg=S.fundPages.find(p=>p.id===wd.fundId);
+      if(pg&&pg.entries){
+        pg.entries=pg.entries.filter(e=>{
+          if(e.wdId===id)return false;
+          if(wd.fundEntryId&&e.eid===wd.fundEntryId)return false;
+          return true;
+        });
+      }
+    }
+    // 3. Save then rebuild all pages from fresh state
+    saveData();
+    renderPages(); // rebuilds every page including fund pages from updated S
+  });
+};
+function renderWD(){
+  const c=document.getElementById('wd_hist');if(!c)return;
+  const cnt=document.getElementById('wd_cnt');if(cnt)cnt.textContent=S.withdrawals.length;
+  if(!S.withdrawals.length){c.innerHTML='<div class="empty">No withdrawals yet / ยังไม่มีรายการถอน</div>';return;}
+  c.innerHTML='';
+  S.withdrawals.forEach(w=>{
+    const a=document.createElement('div');a.className='acc';
+    const header=document.createElement('div');header.className='ach';
+    header.innerHTML=`
+      <div class="ahl">
+        <span class="ahdate">${w.date}</span>
+        <span class="ahlbl"><b style="color:var(--red);">${esc(w.fundName)}</b> — ${fmtN(w.amount)} ${esc(w.currency)} (฿${fmtN(w.netTHB)}) <span style="font-size:.58rem;color:var(--green);background:rgba(45,122,79,.1);border:1px solid rgba(45,122,79,.2);border-radius:3px;padding:1px 5px;">⇄ Linked</span></span>
+      </div>
+      <div class="ahbdg"><span class="pill p-red">WITHDRAW</span></div>
+      <span class="aharr">▾</span>`;
+    header.addEventListener('click',()=>ta(header));
+    const wdelBtn=mkDelBtn('🗑',()=>delWD(w.id));
+    wdelBtn.style.cssText='padding:4px 8px;font-size:.7rem;margin-left:4px;flex-shrink:0;';
+    wdelBtn.title='Delete this withdrawal';
+    header.querySelector('.ahbdg').appendChild(wdelBtn);
+    const body=document.createElement('div');body.className='acb';
+    body.innerHTML=`<div class="frow" style="gap:8px 12px;">
+      ${dv('FUND',esc(w.fundName),'var(--brown)',true)}
+      ${dv('AMOUNT',`${fmtN(w.amount)} ${esc(w.currency)}`,'var(--red)',true)}
+      ${dv('FEE',`${fmtN(w.fee)} ${esc(w.currency)}`)}
+      ${dv('NET THB',`฿${fmtN(w.netTHB)}`,'var(--red)',true)}
+      ${dv('NET AUD',`A$${fmtN(w.netAUD||0,4)}`,'var(--golddk)')}
+      ${dv('NET USD',`$${fmtN(w.netUSD||0,4)}`,'var(--blue)')}
+      ${dv('ATO',esc(w.ato||'—'))}
+      ${dv('NOTES',esc(w.notes||'—'))}
+    </div>`;
+    const delRow=document.createElement('div');
+    delRow.style.cssText='margin-top:9px;display:flex;justify-content:flex-end;';
+    const wIdCopy=w.id;
+    delRow.appendChild(mkDelBtn('🗑 Delete Withdrawal',()=>delWD(wIdCopy)));
+    body.appendChild(delRow);
+    a.appendChild(header);a.appendChild(body);
+    c.appendChild(a);
+  });
+}
+
+// ══════════════════════════════════════════
+// FX TRACKER — FIXED: origVal & curVal are
+// converted from netTHB using each CCY's rate
+// ══════════════════════════════════════════
+function buildFX(){
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="stitle">📈 FX Tracker · Forex Gain/Loss Analysis · วิเคราะห์กำไร/ขาดทุนจากอัตราแลกเปลี่ยน</div>`;
+  if(!S.fundPages.length){
+    const e=document.createElement('div');e.className='card';
+    e.innerHTML='<div class="empty">Create fund pages first / สร้างหน้ากองทุนก่อน</div>';
+    div.appendChild(e);return div;
+  }
+
+  // Page-level help button
+  const topHelp=helpBtn('FX Tracker — How It Works',[
+    '##What is FX Tracker?',
+    '<b>FX Tracker</b> คำนวณกำไร/ขาดทุนที่เกิดจากความเปลี่ยนแปลงของอัตราแลกเปลี่ยน (Forex Gain/Loss) โดยไม่ใช่กำไรจากราคาหุ้น',
+    '##How the calculation works',
+    '<b>Original Value</b> — มูลค่าเงินลงทุนที่แปลงจาก THB กลับเป็น CCY ณ เรทที่ใช้ตอนลงทุน',
+    '<b>Current Value</b> — มูลค่าเงินลงทุนเดิมหากแปลงกลับเป็น CCY ณ เรทปัจจุบัน',
+    '<b>Original AUD Value</b> — มูลค่าเดิมในหน่วย AUD (ใช้เรทเดิมทั้ง CCY และ AUD)',
+    '<b>Current AUD Value</b> — มูลค่าปัจจุบันในหน่วย AUD (ใช้เรทปัจจุบัน)',
+    '<b>FX Gain/Loss (AUD)</b> — ส่วนต่างระหว่าง Current AUD − Original AUD',
+    '##Example',
+    'ลงทุน ฿23,140 ตอนเรท 23.14 THB/AUD → ได้ A$1,000 (Original AUD Value)',
+    'ถ้าเรทเปลี่ยนเป็น 25 THB/AUD → ฿23,140 ÷ 25 = A$925.6 (Current AUD Value)',
+    'FX Loss = A$925.6 − A$1,000 = <b>−A$74.4</b> (เงินบาทแข็งค่า ทำให้มูลค่า AUD ลดลง)',
+  ]);
+  topHelp.style.cssText='margin-bottom:14px;';
+  div.appendChild(topHelp);
+  div.appendChild(rateBar('fx'));
+
+  S.fundPages.forEach(pg=>{
+    const deps=(pg.entries||[]).filter(e=>e.type==='DEPOSIT');
+    const wdsFund=S.withdrawals.filter(w=>w.fundId===pg.id);
+    const tIn=deps.reduce((s,e)=>s+e.netTHB,0);
+    const tOut=wdsFund.reduce((s,w)=>s+w.netTHB,0);
+
+    const c=document.createElement('div');c.className='card';
+
+    // Title row with help
+    const titleRow=document.createElement('div');
+    titleRow.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;flex-wrap:wrap;gap:8px;';
+    titleRow.innerHTML=`<div class="ctitle" style="margin-bottom:0;">${esc(pg.name)} ${TYPE_TAG[pg.fundType||'Other']||''} <span class="pill p-gold">${deps.length} deposits</span></div>`;
+    titleRow.appendChild(helpBtn('FX Tracker — '+esc(pg.name),[
+      '##Investment Summary',
+      '<b>Total Invested (THB)</b> — ยอดเงินที่โอนเข้าลงทุนทั้งหมด หลังหักค่าธรรมเนียม',
+      '<b>Total Withdrawn (THB)</b> — ยอดถอนออกทั้งหมด',
+      '<b>Net (THB)</b> — ยอดสุทธิ (ลงทุน − ถอน)',
+      '##Original Rate Section',
+      '<b>Investment Currency</b> — สกุลเงินที่ใช้ลงทุน (เช่น AUD, USD, THB)',
+      '<b>Original Investment Rate</b> — อัตราแลกเปลี่ยนของสกุลเงินนั้น ณ วันที่ลงทุน (1 CCY = ? THB)',
+      '<b>Original AUD/THB Rate</b> — อัตรา AUD/THB ณ วันที่ลงทุน ใช้แปลงมูลค่ากลับเป็น AUD',
+      '<b>Original Value (CCY)</b> — ยอด THB ที่ลงทุน หารด้วยเรทต้นทุน = จำนวนหน่วย CCY เดิม',
+      '##Current Rate Section',
+      '<b>Current Investment Rate</b> — อัตราแลกเปลี่ยนของสกุลเงินนั้น ณ วันนี้',
+      '<b>Current AUD/THB Rate</b> — อัตรา AUD/THB ปัจจุบัน',
+      '<b>Current Value (CCY)</b> — ยอด THB เดิม หารด้วยเรทปัจจุบัน = หน่วย CCY ที่ได้หากแปลงวันนี้',
+      '##Result Boxes',
+      '<b>Original AUD Value</b> = Original Value × Original CCY Rate ÷ Original AUD Rate',
+      '<b>Current AUD Value</b> = Current Value × Current CCY Rate ÷ Current AUD Rate',
+      '<b>FX Gain/Loss (AUD)</b> = Current AUD − Original AUD (บวก = กำไร, ลบ = ขาดทุน)',
+      '<b>FX Gain/Loss %</b> = (Gain/Loss ÷ Original AUD) × 100',
+    ]));
+    c.appendChild(titleRow);
+
+    // Summary strip
+    const strip=document.createElement('div');
+    strip.style.cssText='background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:12px;';
+    strip.innerHTML=`<div class="sgrid" style="margin-bottom:0;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));">
+      <div class="sbox"><div class="slbl">Total Invested (THB)</div><div class="sval" style="font-size:.83rem;color:var(--green);">฿${fmtN(tIn)}</div></div>
+      <div class="sbox"><div class="slbl">Total Withdrawn (THB)</div><div class="sval" style="font-size:.83rem;color:var(--red);">฿${fmtN(tOut)}</div></div>
+      <div class="sbox"><div class="slbl">Net Invested (THB)</div><div class="sval" style="font-size:.83rem;color:${tIn-tOut>=0?'var(--green)':'var(--red)'};">฿${fmtN(tIn-tOut)}</div></div>
+    </div>`;
+    c.appendChild(strip);
+
+    // Two-panel rate input
+    const panels=document.createElement('div');
+    panels.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;';
+    panels.innerHTML=`
+      <div style="background:rgba(45,122,79,.04);border:1px solid rgba(45,122,79,.14);border-radius:8px;padding:11px;">
+        <div style="font-size:.56rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px;">📌 Original Rate at Investment Date<br><span style="font-weight:400;color:var(--text3);">เรทแลกเงิน ณ วันที่ลงทุน</span></div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>Investment Currency / สกุลเงินที่ลงทุน</label>
+          <select id="fx_oc_${pg.id}" onchange="fxCalc('${pg.id}')">
+            ${allCurs().map(c=>`<option value="${c}" ${c===(pg.currency||'AUD')?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>Investment Rate at Purchase (1 CCY = ? THB)</label>
+          <input type="number" id="fx_or_${pg.id}" step="0.001" value="${S.rates[pg.currency||'AUD']||1}" oninput="fxCalc('${pg.id}')">
+          <span style="font-size:.54rem;color:var(--text4);">เรทของสกุลเงินนั้นๆ ตอนลงทุน</span>
+        </div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>AUD/THB Rate at Purchase (1 AUD = ? THB)</label>
+          <input type="number" id="fx_oaud_r_${pg.id}" step="0.001" value="${S.rates.AUD||23.14}" oninput="fxCalc('${pg.id}')">
+          <span style="font-size:.54rem;color:var(--text4);">เรท AUD ตอนลงทุน — ใช้แปลงกลับเป็น AUD</span>
+        </div>
+        <div class="field">
+          <label>Original Value in CCY — คำนวณอัตโนมัติ</label>
+          <input type="number" id="fx_ov_${pg.id}" readonly style="color:var(--golddk);font-weight:600;">
+          <span style="font-size:.54rem;color:var(--text4);">= Net THB ÷ Investment Rate ณ วันซื้อ</span>
+        </div>
+      </div>
+      <div style="background:rgba(26,95,168,.04);border:1px solid rgba(26,95,168,.14);border-radius:8px;padding:11px;">
+        <div style="font-size:.56rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px;">📊 Current Rate Today<br><span style="font-weight:400;color:var(--text3);">เรทแลกเงิน ณ วันนี้</span></div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>Investment Currency / สกุลเงินที่ลงทุน</label>
+          <select id="fx_cc_${pg.id}" onchange="fxCalc('${pg.id}')">
+            ${allCurs().map(c=>`<option value="${c}" ${c===(pg.currency||'AUD')?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>Current Investment Rate Today (1 CCY = ? THB)</label>
+          <input type="number" id="fx_cr_${pg.id}" step="0.001" value="${S.rates[pg.currency||'AUD']||1}" oninput="fxCalc('${pg.id}')">
+          <span style="font-size:.54rem;color:var(--text4);">เรทของสกุลเงินนั้นๆ วันนี้</span>
+        </div>
+        <div class="field" style="margin-bottom:7px;">
+          <label>AUD/THB Rate Today (1 AUD = ? THB)</label>
+          <input type="number" id="fx_caud_r_${pg.id}" step="0.001" value="${S.rates.AUD||23.14}" oninput="fxCalc('${pg.id}')">
+          <span style="font-size:.54rem;color:var(--text4);">เรท AUD วันนี้ — ใช้แปลงกลับเป็น AUD</span>
+        </div>
+        <div class="field">
+          <label>Current Value in CCY — คำนวณอัตโนมัติ</label>
+          <input type="number" id="fx_cv_${pg.id}" readonly style="color:var(--golddk);font-weight:600;">
+          <span style="font-size:.54rem;color:var(--text4);">= Net THB ÷ Investment Rate วันนี้</span>
+        </div>
+      </div>`;
+    c.appendChild(panels);
+
+    // Result boxes
+    const results=document.createElement('div');
+    results.innerHTML=`<div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(148px,1fr));margin-bottom:0;">
+      <div class="sbox">
+        <div class="slbl">Original AUD Value <span style="font-size:.5rem;">(ต้นทุน AUD)</span></div>
+        <div class="sval" style="font-size:.86rem;color:var(--golddk);" id="fx_oa_${pg.id}">—</div>
+        <div class="ssub">Orig CCY ÷ Orig AUD rate</div>
+      </div>
+      <div class="sbox">
+        <div class="slbl">Current AUD Value <span style="font-size:.5rem;">(มูลค่า AUD วันนี้)</span></div>
+        <div class="sval" style="font-size:.86rem;color:var(--blue);" id="fx_ca_${pg.id}">—</div>
+        <div class="ssub">Curr CCY ÷ Curr AUD rate</div>
+      </div>
+      <div class="sbox">
+        <div class="slbl">FX Gain / Loss (AUD) <span style="font-size:.5rem;">(กำไร/ขาดทุน FX)</span></div>
+        <div class="sval" style="font-size:.86rem;" id="fx_gl_${pg.id}">—</div>
+        <div class="ssub">Current − Original AUD</div>
+      </div>
+      <div class="sbox">
+        <div class="slbl">FX Gain / Loss % <span style="font-size:.5rem;">(เปอร์เซ็นต์)</span></div>
+        <div class="sval" style="font-size:.86rem;" id="fx_glp_${pg.id}">—</div>
+        <div class="ssub">บวก = ได้กำไร, ลบ = ขาดทุน</div>
+      </div>
+    </div>`;
+    c.appendChild(results);
+
+    div.appendChild(c);
+    setTimeout(()=>fxCalc(pg.id),0);
+  });
+  return div;
+}
+
+window.fxCalc=function(id){
+  const pg=S.fundPages.find(p=>p.id===id);if(!pg)return;
+  // Total deposited (gross THB, before withdrawals) — basis for FX calculation
+  const netTHB=(pg.entries||[]).filter(e=>e.type==='DEPOSIT').reduce((s,e)=>s+e.netTHB,0);
+
+  const or_=parseFloat(document.getElementById(`fx_or_${id}`)?.value)||1;   // orig CCY/THB rate
+  const cr_=parseFloat(document.getElementById(`fx_cr_${id}`)?.value)||1;   // curr CCY/THB rate
+  const oAudR=parseFloat(document.getElementById(`fx_oaud_r_${id}`)?.value)||1; // orig AUD/THB
+  const cAudR=parseFloat(document.getElementById(`fx_caud_r_${id}`)?.value)||1; // curr AUD/THB
+
+  // origVal = CCY units at original rate = netTHB / origCCYrate
+  const origVal = or_>0 ? netTHB/or_ : 0;
+  // curVal  = CCY units at current rate = netTHB / currCCYrate
+  const curVal  = cr_>0 ? netTHB/cr_ : 0;
+
+  // AUD equivalent: convert CCY value back to THB then to AUD using respective AUD rates
+  // origAUD: origVal CCY × origCCYrate(THB) ÷ origAUDrate(THB per AUD)
+  const origAUD = oAudR>0 ? (origVal*or_)/oAudR : 0;
+  // curAUD:  curVal CCY  × currCCYrate(THB) ÷ currAUDrate(THB per AUD)
+  const curAUD  = cAudR>0 ? (curVal*cr_)/cAudR : 0;
+
+  const fxGainAUD = curAUD - origAUD;
+  const fxGainPct = origAUD>0 ? (fxGainAUD/origAUD)*100 : 0;
+
+  const s4=(fid,v)=>{const e=document.getElementById(fid);if(e)e.value=v.toFixed(4);};
+  s4(`fx_ov_${id}`,origVal);
+  s4(`fx_cv_${id}`,curVal);
+
+  const glEl=document.getElementById(`fx_gl_${id}`);
+  const glpEl=document.getElementById(`fx_glp_${id}`);
+  const oaEl=document.getElementById(`fx_oa_${id}`);
+  const caEl=document.getElementById(`fx_ca_${id}`);
+
+  if(oaEl) oaEl.textContent=`A$${fmtN(origAUD,4)}`;
+  if(caEl) caEl.textContent=`A$${fmtN(curAUD,4)}`;
+  if(glEl){glEl.textContent=`A$${fmtN(fxGainAUD,4)}`;glEl.style.color=fxGainAUD>=0?'var(--green)':'var(--red)';}
+  if(glpEl){glpEl.textContent=`${fxGainPct>=0?'+':''}${fmtN(fxGainPct,2)}%`;glpEl.style.color=fxGainPct>=0?'var(--green)':'var(--red)';}
+};
+
+// ══════════════════════════════════════════
+// SUMMARY PAGE
+// ══════════════════════════════════════════
+function buildSummary(){
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="stitle">📊 Summary · Portfolio Overview · ภาพรวมการลงทุน</div>`;
+  if(!S.fundPages.length){
+    const e=document.createElement('div');e.className='card';
+    e.innerHTML='<div class="empty">No fund pages yet / ยังไม่มีหน้ากองทุน</div>';
+    div.appendChild(e);return div;
+  }
+
+  // Grand totals across all funds
+  let grandDepTHB=0,grandWdTHB=0;
+  const curTotals={}; // {currency: {dep:0, wd:0}}
+
+  S.fundPages.forEach(pg=>{
+    (pg.entries||[]).forEach(e=>{
+      const cur=e.currency||'THB';
+      if(!curTotals[cur])curTotals[cur]={dep:0,wd:0,fees:0};
+      if(e.type==='DEPOSIT'){curTotals[cur].dep+=e.amount||0;curTotals[cur].fees+=e.fee||0;grandDepTHB+=e.netTHB||0;}
+      else{curTotals[cur].wd+=e.amount||0;grandWdTHB+=e.netTHB||0;}
+    });
+  });
+
+  const grandNet=grandDepTHB-grandWdTHB;
+  const topCard=document.createElement('div');topCard.className='card card-gold';
+  topCard.innerHTML=`
+    <div class="ctitle">🌐 Portfolio Grand Total</div>
+    <div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+      <div class="sbox"><div class="slbl">Total Invested (THB)</div><div class="sval" style="color:var(--green);">฿${fmtN(grandDepTHB)}</div></div>
+      <div class="sbox"><div class="slbl">Total Withdrawn (THB)</div><div class="sval" style="color:var(--red);">฿${fmtN(grandWdTHB)}</div></div>
+      <div class="sbox"><div class="slbl">Net Portfolio (THB)</div><div class="sval" style="color:${grandNet>=0?'var(--green)':'var(--red)'};">฿${fmtN(grandNet)}</div></div>
+      <div class="sbox"><div class="slbl">Net (AUD)</div><div class="sval" style="color:var(--golddk);">A$${fmtN(grandNet/(S.rates.AUD||1),2)}</div></div>
+      <div class="sbox"><div class="slbl">Net (USD)</div><div class="sval" style="color:var(--blue);">$${fmtN(grandNet/(S.rates.USD||1),2)}</div></div>
+      <div class="sbox"><div class="slbl">Fund Count</div><div class="sval">${S.fundPages.length}</div></div>
+    </div>
+    ${Object.keys(curTotals).length>0?`
+    <div style="margin-top:12px;">
+      <div style="font-size:.57rem;font-weight:700;color:var(--brown2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;">Breakdown by Currency Invested</div>
+      <div class="tw"><table>
+        <thead><tr><th>Currency</th><th class="tr">Total Deposited</th><th class="tr">Fees Paid</th><th class="tr">Net Deposited</th><th class="tr">Withdrawn</th><th class="tr">≈ THB (net)</th></tr></thead>
+        <tbody>${Object.entries(curTotals).map(([cur,v])=>`<tr>
+          <td><b>${esc(cur)}</b></td>
+          <td class="tr tmono tg">${fmtN(v.dep)} ${esc(cur)}</td>
+          <td class="tr tmono trd">${fmtN(v.fees)} ${esc(cur)}</td>
+          <td class="tr tmono tg">${fmtN(v.dep-v.fees)} ${esc(cur)}</td>
+          <td class="tr tmono trd">${fmtN(v.wd)} ${esc(cur)}</td>
+          <td class="tr tmono tgold">฿${fmtN(toTHB(v.dep-v.fees-v.wd,cur))}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>`:''}
+  `;
+  div.appendChild(topCard);
+
+  // Per-fund cards
+  const gridDiv=document.createElement('div');gridDiv.className='sum-grid';
+  S.fundPages.forEach(pg=>{
+    const entries=pg.entries||[];
+    const deps=entries.filter(e=>e.type==='DEPOSIT');
+    const wds=entries.filter(e=>e.type==='WITHDRAW');
+    const wdFund=S.withdrawals.filter(w=>w.fundId===pg.id);
+    const tIn=deps.reduce((s,e)=>s+e.netTHB,0);
+    const tOut=wds.reduce((s,e)=>s+e.netTHB,0);
+    const net=tIn-tOut;
+
+    // Currency breakdown for this fund
+    const byCur={};
+    deps.forEach(e=>{
+      const cur=e.currency||'THB';
+      if(!byCur[cur])byCur[cur]={dep:0,fee:0,count:0};
+      byCur[cur].dep+=e.amount||0;byCur[cur].fee+=e.fee||0;byCur[cur].count++;
+    });
+
+    const card=document.createElement('div');card.className='sum-fund-card';
+    card.innerHTML=`
+      <div class="sum-fund-name">${esc(pg.name)} ${TYPE_TAG[pg.fundType||'Other']||''} <span style="font-size:.58rem;color:var(--text3);">${esc(pg.country||'')}</span></div>
+      <div class="sgrid" style="grid-template-columns:1fr 1fr;margin-bottom:8px;">
+        <div class="sbox"><div class="slbl">Invested (THB)</div><div class="sval" style="font-size:.88rem;color:var(--green);">฿${fmtN(tIn)}</div><div class="ssub">${deps.length} entries</div></div>
+        <div class="sbox"><div class="slbl">Withdrawn (THB)</div><div class="sval" style="font-size:.88rem;color:var(--red);">฿${fmtN(tOut)}</div><div class="ssub">${wds.length} entries</div></div>
+        <div class="sbox"><div class="slbl">Net (THB)</div><div class="sval" style="font-size:.88rem;color:${net>=0?'var(--green)':'var(--red)'};">฿${fmtN(net)}</div></div>
+        <div class="sbox"><div class="slbl">Net (AUD)</div><div class="sval" style="font-size:.88rem;color:var(--golddk);">A$${fmtN(net/(S.rates.AUD||1),2)}</div></div>
+      </div>
+      ${Object.keys(byCur).length>0?`
+      <div style="font-size:.56rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;">By Currency Invested</div>
+      <div class="cur-breakdown">
+        ${Object.entries(byCur).map(([cur,v])=>`
+          <div class="cur-row">
+            <span class="cur-label">${esc(cur)} (${v.count} entry${v.count>1?'s':''})</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
+              <span class="cur-val" style="color:var(--green);">${fmtN(v.dep-v.fee)} ${esc(cur)}</span>
+              <span style="font-size:.57rem;color:var(--text3);">fee: ${fmtN(v.fee)} · ≈ ฿${fmtN(toTHB(v.dep-v.fee,cur))}</span>
+            </div>
+          </div>`).join('')}
+      </div>`:'<div style="font-size:.66rem;color:var(--text3);text-align:center;padding:8px;">No entries yet</div>'}
+      <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end;">
+        <span style="font-size:.6rem;color:var(--blue);">$${fmtN(net/(S.rates.USD||1),2)} USD</span>
+        <span style="font-size:.6rem;color:var(--text3);">·</span>
+        <span style="font-size:.6rem;color:var(--golddk);">A$${fmtN(net/(S.rates.AUD||1),2)} AUD</span>
+      </div>
+    `;
+    gridDiv.appendChild(card);
+  });
+  div.appendChild(gridDiv);
+  return div;
+}
+
+// ══════════════════════════════════════════
+// FUND PAGE CRUD
+// ══════════════════════════════════════════
+window.onNameInput=function(val){
+  const d=detectFund(val);
+  const badge=document.getElementById('autoBadge'),lbl=document.getElementById('autoLbl');
+  const tsel=document.getElementById('m_type'),csel=document.getElementById('m_country'),cursel=document.getElementById('m_cur');
+  if(d&&d.t){
+    if(badge)badge.style.display='flex';
+    const tl={ETF:'ETF',MutualFund:'Mutual Fund',Stock:'Stock',Crypto:'Crypto',Bond:'Bond',Other:'Other'}[d.t]||d.t;
+    if(lbl)lbl.textContent=tl+(d.c?' · '+d.c:'')+(d.cur?' · '+d.cur:'');
+    if(tsel)tsel.value=d.t;if(d.c&&csel)csel.value=d.c;if(d.cur&&cursel)cursel.value=d.cur;
+  }else{if(badge)badge.style.display='none';}
+};
+document.getElementById('btnAddTab').onclick=()=>{
+  if(S.fundPages.length>=6)return;
+  document.getElementById('m_name').value='';document.getElementById('autoBadge').style.display='none';document.getElementById('m_type').value='ETF';
+  document.getElementById('mAddTab').classList.add('op');setTimeout(()=>document.getElementById('m_name').focus(),80);
+};
+document.getElementById('m_confirmAdd').onclick=()=>{
+  const name=document.getElementById('m_name').value.trim();if(!name){customAlert('Enter fund name / กรุณาใส่ชื่อกองทุน');return;}
+  S.fundPages.push({id:'fp_'+Date.now(),name,fundType:document.getElementById('m_type').value,country:document.getElementById('m_country').value,currency:document.getElementById('m_cur').value,entries:[]});
+  saveData();closeM('mAddTab');activeTab=S.fundPages.length;renderTabs();renderPages();
+};
+document.getElementById('m_name').onkeydown=e=>{if(e.key==='Enter')document.getElementById('m_confirmAdd').click();};
+window.delFundPage=function(id){
+  customConfirm('Delete this fund page?','รายการทั้งหมดจะหายไป ไม่สามารถกู้คืนได้',function(){
+    const i=S.fundPages.findIndex(p=>p.id===id);S.fundPages.splice(i,1);
+    if(activeTab>S.fundPages.length)activeTab=Math.max(0,S.fundPages.length);
+    saveData();renderTabs();renderPages();
+  });
+};
+function openRenameModal(id){renameId=id;document.getElementById('m_newname').value=S.fundPages.find(p=>p.id===id)?.name||'';document.getElementById('mRename').classList.add('op');setTimeout(()=>document.getElementById('m_newname').focus(),80);}
+document.getElementById('m_confirmRename').onclick=()=>{
+  const name=document.getElementById('m_newname').value.trim();if(!name)return;
+  const pg=S.fundPages.find(p=>p.id===renameId);if(pg){pg.name=name;saveData();renderTabs();renderPages();}closeM('mRename');
+};
+document.getElementById('m_newname').onkeydown=e=>{if(e.key==='Enter')document.getElementById('m_confirmRename').click();};
+window.openAddCurModal=function(){document.getElementById('m_ccode').value='';document.getElementById('m_crate').value='';document.getElementById('mAddCur').classList.add('op');setTimeout(()=>document.getElementById('m_ccode').focus(),80);};
+document.getElementById('m_confirmCur').onclick=()=>{
+  const code=document.getElementById('m_ccode').value.trim().toUpperCase();
+  const rate=parseFloat(document.getElementById('m_crate').value)||0;
+  if(!code||!rate){customAlert('Enter currency code and rate / กรุณาใส่รหัสสกุลเงินและเรท');return;}
+  if(!S.extraCur.find(c=>c.code===code)){S.extraCur.push({code,rate});S.rates[code]=rate;saveData();}
+  closeM('mAddCur');renderTabs();renderPages();
+};
+window.closeM=function(id){document.getElementById(id)?.classList.remove('op');};
+document.querySelectorAll('.mover').forEach(m=>{m.onclick=e=>{if(e.target===m)m.classList.remove('op');};});
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+window.ta=function(h){h.classList.toggle('op');const b=h.nextElementSibling;if(b)b.classList.toggle('op');};
+function dv(label,val,color='',bold=false){return`<div><span style="font-size:.54rem;color:var(--text3);text-transform:uppercase;display:block;letter-spacing:.05em;">${label}</span><div style="font-size:.7rem;margin-top:2px;${color?'color:'+color+';':''}${bold?'font-weight:600;':''}">${val}</div></div>`;}
+function fmtN(n,dec=2){if(n===null||n===undefined||isNaN(n))return'0.00';return Number(n).toLocaleString('en-AU',{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+function esc(s){if(s===null||s===undefined)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function rn5(n){if(!n||isNaN(n))return 0;return Math.round(n/5)*5;}
+function today(){return new Date().toISOString().split('T')[0];}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+async function initApp(){
+  // Show loading overlay
+  const shell=document.getElementById('appShell');
+  if(shell){shell.style.display='block';}
+  const loadDiv=document.createElement('div');
+  loadDiv.id='appLoader';
+  loadDiv.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;';
+  loadDiv.innerHTML=`
+    <div style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold);">◈ Investment Tracker</div>
+    <div style="font-size:.75rem;color:var(--text3);">Connecting to database… / กำลังเชื่อมต่อ</div>
+    <div style="width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;"></div>
+  `;
+  document.body.appendChild(loadDiv);
+  // Add spin keyframe if not present
+  if(!document.getElementById('spinStyle')){
+    const st=document.createElement('style');
+    st.id='spinStyle';
+    st.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+    document.head.appendChild(st);
+  }
+  await loadData();
+  loadDiv.remove();
+  renderTabs();
+  renderPages();
+}
+// PIN screen loads first; app starts only after correct PIN
+</script>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div id="confirmModal" style="position:fixed;inset:0;background:rgba(92,61,14,.5);backdrop-filter:blur(10px);z-index:9000;display:none;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:2px solid var(--border2);border-radius:14px;padding:24px 22px;max-width:360px;width:90%;box-shadow:0 6px 32px rgba(140,100,10,.28);text-align:center;">
+    <div id="confirmIcon" style="font-size:2rem;margin-bottom:10px;">⚠️</div>
+    <div id="confirmMsg" style="font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;color:var(--brown);margin-bottom:6px;"></div>
+    <div id="confirmSub" style="font-size:.7rem;color:var(--text3);margin-bottom:20px;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="confirmNo" style="flex:1;padding:10px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.72rem;color:var(--text2);transition:all .14s;">Cancel / ยกเลิก</button>
+      <button id="confirmYes" style="flex:1;padding:10px;background:linear-gradient(135deg,#e8b840,#c9952a);border:1.5px solid var(--gold);border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.72rem;font-weight:600;color:#fff;transition:all .14s;">Confirm / ยืนยัน</button>
+    </div>
+  </div>
+</div>
+<!-- CUSTOM ALERT MODAL -->
+<div id="alertModal" style="position:fixed;inset:0;background:rgba(92,61,14,.5);backdrop-filter:blur(10px);z-index:9000;display:none;align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:2px solid var(--border2);border-radius:14px;padding:24px 22px;max-width:340px;width:90%;box-shadow:0 6px 32px rgba(140,100,10,.28);text-align:center;">
+    <div style="font-size:1.8rem;margin-bottom:10px;">⚠️</div>
+    <div id="alertMsg" style="font-family:'Syne',sans-serif;font-size:.86rem;font-weight:700;color:var(--brown);margin-bottom:20px;"></div>
+    <button id="alertOk" style="padding:10px 28px;background:linear-gradient(135deg,#e8b840,#c9952a);border:1.5px solid var(--gold);border-radius:8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.72rem;font-weight:600;color:#fff;">OK</button>
+  </div>
+</div>
+</body>
+</html>
